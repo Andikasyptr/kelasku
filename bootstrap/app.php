@@ -13,6 +13,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustProxies(at: '*');
+        $middleware->web(append: [\App\Http\Middleware\Tenant::class]);
+        $middleware->redirectGuestsTo(fn ($r) => $r->is('/') ? '/langganan' : '/login');
         //
     })
     ->withExceptions(function (Exceptions $exceptions): void {

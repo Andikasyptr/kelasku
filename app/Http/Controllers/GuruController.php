@@ -129,7 +129,7 @@ class GuruController extends Controller
     {
         $data = $r->validate([
             'name'     => 'required|max:100',
-            'nis'      => 'required|unique:users',
+            'nis'      => 'required|unique:users,nis,NULL,id,school_id,'.auth()->user()->school_id,
             'kelas'    => 'required|max:20',
             'email'    => 'required|email|unique:users',
             'password' => 'required|min:8',

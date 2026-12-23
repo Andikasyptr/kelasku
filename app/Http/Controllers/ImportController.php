@@ -59,13 +59,13 @@ class ImportController extends Controller
                         'name' => $nama,
                         'nis' => $nis,
                         'kelas' => $kelas,
-                        'email' => strtolower($email ?: $nis.'@siswa.kelasku.test'),
+                        'email' => strtolower($email ?: $nis.'.'.auth()->user()->school_id.'@siswa.kelasku.test'),
                         'password' => $sandi ?: Str::password(8, symbols: false),
                     ];
 
                     $cek = Validator::make($data, [
                         'name' => 'required|max:100',
-                        'nis' => 'required|unique:users,nis',
+                        'nis' => 'required|unique:users,nis,NULL,id,school_id,'.auth()->user()->school_id,
                         'kelas' => 'required|max:20',
                         'email' => 'required|email|unique:users,email',
                         'password' => 'required|min:8',

@@ -71,7 +71,7 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::post('mapel', function (\Illuminate\Http\Request $r) {
-        $data = $r->validate(['nama' => 'required|max:100|unique:mapels']);
+        $data = $r->validate(['nama' => 'required|max:100|unique:mapels,nama,NULL,id,school_id,'.auth()->user()->school_id]);
         if ($r->boolean('ubah')) {
             \App\Models\Mapel::findOrFail(\App\Models\Mapel::aktif())->update($data);
         } else {
@@ -99,4 +99,15 @@ Route::middleware('auth')->group(function () {
 
         return back()->with('ok', 'Mapel disimpan.');
     })->middleware('can:guru');
+});
+
+Route::view('langganan', 'langganan');
+Route::post('langganan', [\App\Http\Controllers\SaasController::class, 'daftar'])->middleware('throttle:3,1');
+Route::middleware('auth')->controller(\App\Http\Controllers\SaasController::class)->group(function () {
+    Route::get('super', 'super');
+    Route::post('super/{school}', 'aktifkan');
+    Route::get('admin', 'admin');
+    Route::post('admin/brand', 'brand');
+    Route::post('admin/user/{id?}', 'simpan');
+    Route::delete('admin/user/{id}', 'hapus');
 });

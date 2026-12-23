@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kelasku</title>
+  <title>{{ auth()->user()?->school_id ? \App\Models\School::find(auth()->user()->school_id)->nama : 'Kelasku' }}</title>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   @vite('resources/css/app.css')
   @include('tema')
@@ -18,7 +18,7 @@
       : [['scan','Scan','M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16'], ['rekap','Rekap','M5 21V11M12 21V4M19 21v-7']]);
   @endphp
   <nav class="fixed z-20 bottom-0 inset-x-0 flex overflow-x-auto bg-white/90 backdrop-blur border-t border-slate-200 md:top-0 md:right-auto md:w-64 md:flex-col md:gap-1 md:border-t-0 md:border-r md:p-4">
-    <a href="/" class="hidden md:flex items-center gap-3 mb-6 px-2 text-xl font-extrabold"><span class="grid size-10 place-items-center rounded-xl bg-papan text-kapur">K</span>Kelasku</a>
+    <a href="/" class="hidden md:flex items-center gap-3 mb-6 px-2 text-xl font-extrabold">@if($logo = \App\Models\School::find(auth()->user()->school_id)?->logo)<img src="{{ $logo }}" alt="" class="size-10 object-contain">@endif {{ auth()->user()?->school_id ? \App\Models\School::find(auth()->user()->school_id)->nama : 'Kelasku' }}</a>
     @foreach($menu as [$url, $label, $ikon])
       @php $aktif = $url === 'kelola/siswa' ? request()->is('kelola/*') : request()->is($url, $url.'/*'); @endphp
       <a href="{{ url($url) }}" class="flex min-w-16 flex-1 flex-col items-center gap-1 py-2 text-xs font-semibold transition md:flex-none md:flex-row md:gap-3 md:rounded-xl md:px-3 md:py-2.5 md:text-sm {{ $aktif ? 'text-papan md:bg-papan md:text-white md:shadow-md' : 'text-slate-500 hover:text-papan md:hover:bg-slate-100' }}">
@@ -27,6 +27,7 @@
     @endforeach
   </nav>
   <header class="md:ml-64 flex items-center justify-end gap-3 border-b border-slate-200 bg-white px-4 py-3">
+    <b class="mr-auto md:hidden">{{ auth()->user()?->school_id ? \App\Models\School::find(auth()->user()->school_id)->nama : 'Kelasku' }}</b>
     <div class="text-right"><p class="text-sm font-bold">{{ auth()->user()->name }}</p><p class="text-xs text-slate-500">{{ auth()->user()->can('guru') ? 'Guru' : 'Siswa '.auth()->user()->kelas }}</p></div>
     <form method="post" action="/logout">@csrf<button class="rounded-xl bg-slate-100 px-3 py-2 text-sm font-semibold cursor-pointer hover:bg-red-50 hover:text-red-600">Keluar</button></form>
   </header>

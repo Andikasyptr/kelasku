@@ -24,7 +24,7 @@ class KelolaController extends Controller {
         foreach (['tanggal','tenggat'] as $k) if (isset($rules[$k])) $rules[$k] = 'required|date';
         if ($jenis === 'siswa') {
             $rules['email'] = "required|email|unique:users,email,$id";
-            $rules['nis'] = "required|unique:users,nis,$id";
+            $rules['nis'] = "required|unique:users,nis,$id,id,school_id,".auth()->user()->school_id;
             $rules['password'] = 'nullable|min:8';
         }
         $data = $r->validate($rules);
