@@ -14,15 +14,18 @@
     .apung { animation: apung 9s ease-in-out infinite; }
     .muncul { animation: muncul .7s ease-out; }
     .goyang { animation: goyang .35s 2; }
+    input { font-size: 16px; }
+    body > button.fixed { top: 12px; right: 12px; bottom: auto; }
+    body { padding-top: 4rem; padding-bottom: 1rem; }
     @media (prefers-reduced-motion: reduce) { .apung, .muncul, .goyang { animation: none; } }
   </style>
 </head>
-<body class="relative grid min-h-screen place-items-center overflow-hidden bg-slate-50 p-4 font-sans text-slate-800 antialiased">
-  <div aria-hidden="true" class="apung absolute -top-24 -left-24 size-96 rounded-full bg-papan/30 blur-3xl"></div>
-  <div aria-hidden="true" class="apung absolute -bottom-24 -right-24 size-96 rounded-full bg-kapur/40 blur-3xl" style="animation-delay:-4s"></div>
+<body class="relative flex min-h-dvh flex-col items-center justify-center bg-slate-50 p-4 font-sans text-slate-800 antialiased">
+  <div aria-hidden="true" class="apung pointer-events-none fixed -top-24 -left-24 size-64 sm:size-96 rounded-full bg-papan/30 blur-3xl"></div>
+  <div aria-hidden="true" class="apung pointer-events-none fixed -bottom-24 -right-24 size-64 sm:size-96 rounded-full bg-kapur/40 blur-3xl" style="animation-delay:-4s"></div>
 
   <main class="muncul relative w-full max-w-md">
-    <div class="rounded-3xl bg-white p-8 shadow-2xl ring-1 ring-slate-900/5 {{ $errors->any() ? 'goyang' : '' }}">
+    <div class="rounded-3xl bg-white p-5 sm:p-8 shadow-2xl ring-1 ring-slate-900/5 {{ $errors->any() ? 'goyang' : '' }}">
       <div class="mb-6 text-center">
         <span class="mx-auto mb-4 grid size-16 place-items-center rounded-2xl bg-papan text-3xl font-extrabold text-kapur shadow-lg transition hover:rotate-6 hover:scale-110">K</span>
         <h1 id="sapa" class="text-2xl font-extrabold">Selamat datang</h1>
