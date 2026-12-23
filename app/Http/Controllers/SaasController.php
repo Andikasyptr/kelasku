@@ -30,7 +30,7 @@ class SaasController extends Controller {
     public function admin() {
         $this->harus('admin');
         return view('admin', ['sekolah'=>School::find(auth()->user()->school_id),
-            'items'=>User::whereIn('role',['guru','siswa'])->orderBy('role')->orderBy('name')->get()]);
+            'items'=>User::where('school_id', auth()->user()->school_id)->whereIn('role',['guru','siswa'])->orderBy('role')->orderBy('name')->get()]);
     }
     public function brand(Request $r) {
         $this->harus('admin');
@@ -42,17 +42,17 @@ class SaasController extends Controller {
     }
     public function simpan(Request $r, $id = null) {
         $this->harus('admin');
-        $user = $id ? User::whereIn('role',['guru','siswa'])->findOrFail($id) : null;
+        $user = $id ? User::where('school_id', auth()->user()->school_id)->whereIn('role',['guru','siswa'])->findOrFail($id) : null;
         $d = $r->validate(['name'=>'required|max:100','email'=>'required|email|unique:users,email,'.$id,
             'password'=>($user ? 'nullable' : 'required').'|min:8','kelas'=>'nullable|max:20',
             'nis'=>'nullable|unique:users,nis,'.($id ?? 'NULL').',id,school_id,'.auth()->user()->school_id]
             + ($user ? [] : ['role'=>'required|in:guru,siswa']));
         if (empty($d['password'])) unset($d['password']);
-        $user ? $user->update($d) : User::create($d);
+        $user ? $user->update($d) : User::create($d + ["school_id" => auth()->user()->school_id]);
         return back()->with('ok','Akun disimpan.');
     }
     public function hapus($id) {
-        $this->harus('admin'); User::whereIn('role',['guru','siswa'])->findOrFail($id)->delete();
+        $this->harus('admin'); User::where('school_id', auth()->user()->school_id)->whereIn('role',['guru','siswa'])->findOrFail($id)->delete();
         return back()->with('ok','Akun dihapus.');
     }
 }
