@@ -1,0 +1,64 @@
+<?php
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\GuruController;
+use App\Http\Controllers\KelasController;
+use App\Http\Controllers\KelolaController;
+use Illuminate\Support\Facades\Route;
+
+Route::middleware('guest')->group(function () {
+    Route::view('login', 'login')->name('login');
+    Route::post('login', [AuthController::class, 'login'])->middleware('throttle:60,1');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::post('logout', [AuthController::class, 'logout']);
+
+    Route::controller(KelasController::class)->group(function () {
+        Route::get('/', 'dashboard')->name('dashboard');
+        Route::get('dokumen', 'dokumen');
+        Route::get('dokumen/{document}', [\App\Http\Controllers\LihatController::class, 'lihat']);
+        Route::get('dokumen/{document}/file', [\App\Http\Controllers\LihatController::class, 'file']);
+        Route::get('agenda', 'agenda');
+        Route::get('tugas', 'tugas');
+        Route::get('tugas/{task}', 'detail');
+        Route::post('tugas/{task}/kumpul', 'kumpul');
+        Route::get('jawaban/{submission}', 'jawaban');
+        Route::get('rekap/{user?}', 'rekap');
+    });
+
+    Route::middleware('can:guru')->group(function () {
+        Route::controller(GuruController::class)->group(function () {
+            Route::post('dokumen', 'dokumen');
+            Route::delete('dokumen/{document}', 'hapusDokumen');
+            Route::post('agenda', 'agenda');
+            Route::get('absensi', 'absensi');
+            Route::post('absensi', 'simpanAbsensi');
+            Route::post('tugas', 'tugas');
+            Route::post('tugas/{task}/nilai', 'nilai');
+            Route::get('siswa', 'siswa');
+            Route::post('siswa', 'tambahSiswa');
+        });
+        Route::controller(KelolaController::class)->group(function () {
+            Route::get('kelola/{jenis}', 'index');
+            Route::put('kelola/{jenis}/{id}', 'update');
+            Route::delete('kelola/{jenis}/{id}', 'destroy');
+            Route::get('ekspor', 'ekspor');
+        });
+    });
+});
+Route::middleware(['auth', 'can:guru'])->group(function () {
+    Route::get('siswa/template', [\App\Http\Controllers\ImportController::class, 'template']);
+    Route::post('siswa/impor', [\App\Http\Controllers\ImportController::class, 'impor']);
+});
+
+Route::get('unduh-rekap', [\App\Http\Controllers\UnduhController::class, 'rekap'])->middleware(['auth', 'can:guru']);
+
+Route::get('unduh-pdf', [\App\Http\Controllers\PdfController::class, 'absensi'])->middleware(['auth', 'can:guru']);
+
+Route::get('unduh-pdf', [\App\Http\Controllers\PdfController::class, 'absensi'])->middleware(['auth', 'can:guru']);
+
+Route::middleware('auth')->group(function () {
+    Route::view('scan', 'scan');
+    Route::get('hadir', [\App\Http\Controllers\QrController::class, 'hadir'])->name('hadir');
+    Route::get('qr', [\App\Http\Controllers\QrController::class, 'tampil'])->middleware('can:guru');
+});

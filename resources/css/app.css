@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Plus Jakarta Sans', sans-serif;
+  --color-papan: #0f5c4d;
+  --color-kapur: #ffc857;
+}
+@layer base {
+  h1 { letter-spacing: -0.02em; }
+}
+@layer components {
+  .card { @apply rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-900/5 transition; }
+  a.card { @apply hover:-translate-y-0.5 hover:shadow-lg; }
+  .input { @apply w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 focus:bg-white focus:outline-2 focus:outline-papan; }
+  .btn { @apply rounded-xl bg-papan px-5 py-2.5 font-semibold text-white shadow-sm cursor-pointer transition hover:brightness-110 active:scale-95 disabled:opacity-50; }
+  .form { @apply rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-900/5 grid gap-3 sm:grid-cols-2 mb-6; }
+}
+/* Tema gelap */
+.dark {
+  color-scheme: dark;
+  --color-slate-50: #0b1220;
+  --color-slate-100: #1e293b;
+  --color-slate-200: #334155;
+  --color-slate-500: #94a3b8;
+  --color-slate-800: #e2e8f0;
+}
+.dark .card, .dark .form, .dark .bg-white { background-color: #111827; }
+.dark .bg-white\/90 { background-color: rgb(17 24 39 / 0.92); }
+.dark .input:focus { background-color: #0b1220; }
+.dark .text-papan:not(.md\:text-white) { color: #5eead4; }
+.dark .\!bg-kapur { color: #111827; }
