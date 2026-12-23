@@ -121,3 +121,9 @@ Route::controller(\App\Http\Controllers\CmsController::class)->group(function ()
         Route::delete('super/cms/hapus/{konten}', 'hapus');
     });
 });
+
+Route::middleware('auth')->controller(\App\Http\Controllers\SuperController::class)->group(function () {
+    Route::post('super/{school}/langganan', 'langganan');
+    Route::post('super/{school}/admin/{id?}', 'admin');
+    Route::delete('super/admin/{id}', 'hapus');
+});

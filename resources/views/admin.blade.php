@@ -1,6 +1,7 @@
 @extends('panel')
 @section('isi')
 <h1 class="text-2xl font-extrabold mb-4">{{ $sekolah->nama }}</h1>
+@include('info-langganan', ['s' => $sekolah])
 <form method="post" action="/admin/brand" enctype="multipart/form-data" class="form">@csrf
   <input name="nama" value="{{ $sekolah->nama }}" class="input" required>
   <input type="file" name="logo" accept="image/png,image/jpeg" class="input">
