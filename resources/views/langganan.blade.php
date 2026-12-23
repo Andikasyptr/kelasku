@@ -72,7 +72,10 @@
     <button class="btn sm:col-span-2">Konfirmasi lewat WhatsApp</button>
   </form>
 </section>
-<footer class="bg-papan p-6 text-center text-white">&copy; {{ date('Y') }} Kelasku</footer>
+<footer class="bg-papan px-4 py-8 text-center text-white">
+  <p class="text-lg font-extrabold">Kelasku</p>
+  <p class="mt-2 text-sm text-white/80">&copy; {{ date('Y') }} by <b class="text-kapur">Muhammad Andika Anjas Syaputra, S.Kom. Gr.</b></p>
+</footer>
 <script>
   const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.animate([{opacity:0, transform:'translateY(30px)'},{opacity:1, transform:'none'}], 600) && io.unobserve(e.target)));
   document.querySelectorAll('.reveal').forEach(el => io.observe(el));
