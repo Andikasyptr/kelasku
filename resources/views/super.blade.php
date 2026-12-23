@@ -44,7 +44,15 @@
       <tbody>
       @forelse($items as $s)
         <tr data-baris class="border-t border-slate-200">
-          <td class="px-4 py-3 font-semibold">{{ $s->nama }}</td>
+          <td class="px-4 py-3">
+            <b>{{ $s->nama }}</b>
+            @forelse($admins->where('school_id', $s->id) as $adm)
+              <p class="text-slate-500">Admin: {{ $adm->email }}</p>
+            @empty
+              <p class="text-red-600">Belum ada akun admin</p>
+            @endforelse
+            <button type="button" class="btn mt-2" data-sekolah="{{ json_encode($s->only(['id','nama','paket','mulai','berakhir','status_bayar','aktif'])) }}">Atur masa aktif</button>
+          </td>
           <td class="px-4 py-3">{{ $s->admin_nama }}<br><span class="text-slate-500">{{ $s->wa }}</span></td>
           <td class="px-4 py-3">{{ $s->paket }}</td><td class="px-4 py-3">{{ $s->mulai ?? '-' }}</td><td class="px-4 py-3">{{ $s->berakhir ?? '-' }}</td>
           <td class="px-4 py-3">{{ $s->status_bayar }}</td>
