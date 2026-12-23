@@ -6,5 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Task extends Model
 {
+    use Concerns\PerMapel;
+
     protected $guarded = ['id'];
 }

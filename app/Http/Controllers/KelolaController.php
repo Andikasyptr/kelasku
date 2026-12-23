@@ -37,7 +37,7 @@ class KelolaController extends Controller {
         if ($jenis === 'dokumen') Storage::delete($item->file);
         if (in_array($jenis, ['siswa','tugas'])) {
             $key = $jenis === 'siswa' ? 'user_id' : 'task_id';
-            Storage::delete(Submission::where($key,$id)->whereNotNull('file')->pluck('file')->all());
+            Storage::delete(Submission::withoutGlobalScopes()->where($key,$id)->whereNotNull('file')->pluck('file')->all());
         }
         $item->delete();
         return back()->with('ok','Data dihapus.');

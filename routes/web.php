@@ -62,3 +62,41 @@ Route::middleware('auth')->group(function () {
     Route::get('hadir', [\App\Http\Controllers\QrController::class, 'hadir'])->name('hadir');
     Route::get('qr', [\App\Http\Controllers\QrController::class, 'tampil'])->middleware('can:guru');
 });
+
+Route::middleware('auth')->group(function () {
+    Route::post('mapel/pilih', function (\Illuminate\Http\Request $r) {
+        session(['mapel_id' => (int) $r->validate(['id' => 'required|exists:mapels,id'])['id']]);
+
+        return redirect(preg_replace('#/(tugas|dokumen)/\d+.*#', '/$1', url()->previous()));
+    });
+
+    Route::post('mapel', function (\Illuminate\Http\Request $r) {
+        $data = $r->validate(['nama' => 'required|max:100|unique:mapels']);
+        if ($r->boolean('ubah')) {
+            \App\Models\Mapel::findOrFail(\App\Models\Mapel::aktif())->update($data);
+        } else {
+            session(['mapel_id' => \App\Models\Mapel::create($data)->id]);
+        }
+
+        return back()->with('ok', 'Mapel disimpan.');
+    })->middleware('can:guru');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::post('mapel/pilih', function (\Illuminate\Http\Request $r) {
+        session(['mapel_id' => (int) $r->validate(['id' => 'required|exists:mapels,id'])['id']]);
+
+        return redirect(preg_replace('#/(tugas|dokumen)/\d+.*#', '/$1', url()->previous()));
+    });
+
+    Route::post('mapel', function (\Illuminate\Http\Request $r) {
+        $data = $r->validate(['nama' => 'required|max:100|unique:mapels']);
+        if ($r->boolean('ubah')) {
+            \App\Models\Mapel::findOrFail(\App\Models\Mapel::aktif())->update($data);
+        } else {
+            session(['mapel_id' => \App\Models\Mapel::create($data)->id]);
+        }
+
+        return back()->with('ok', 'Mapel disimpan.');
+    })->middleware('can:guru');
+});

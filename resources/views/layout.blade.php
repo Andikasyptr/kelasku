@@ -35,6 +35,7 @@
     <main class="mx-auto max-w-5xl p-4 pb-28 md:p-8">
       @if(session('ok'))<div data-toast class="fixed top-4 right-4 z-30 rounded-xl bg-emerald-600 px-5 py-3 font-semibold text-white shadow-xl">{{ session('ok') }}</div>@endif
       @if($errors->any())<div class="mb-4 rounded-xl bg-red-50 p-4 text-red-700 ring-1 ring-red-200">{{ $errors->first() }}</div>@endif
+      @auth @include('mapel') @endauth
       @yield('isi')
     </main>
   </div>

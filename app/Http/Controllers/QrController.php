@@ -14,7 +14,7 @@ class QrController extends Controller
     {
         $kelas = $r->validate(['kelas' => 'required'])['kelas'];
         $habis = (intdiv(time(), 600) + 1) * 600;
-        $url = URL::temporarySignedRoute('hadir', now()->setTimestamp($habis), ['kelas' => $kelas]);
+        $url = URL::temporarySignedRoute('hadir', now()->setTimestamp($habis), ['kelas' => $kelas, 'mapel' => \App\Models\Mapel::aktif()]);
 
         $siswa = User::where('role', 'siswa')->where('kelas', $kelas)->pluck('name', 'id');
         $hadir = Attendance::whereIn('user_id', $siswa->keys())
@@ -37,6 +37,8 @@ class QrController extends Controller
         if ($u->role !== 'siswa' || $u->kelas !== $r->query('kelas')) {
             return redirect('scan')->withErrors(['qr' => 'QR ini bukan untuk kelas Anda.']);
         }
+
+        session(['mapel_id' => (int) $r->query('mapel')]);
 
         Attendance::updateOrCreate(
             ['user_id' => $u->id, 'tanggal' => today()->toDateString()],

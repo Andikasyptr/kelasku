@@ -13,7 +13,7 @@
 </style>
 </head>
 <body>
-  <h1>Rekap Absensi Kelas {{ $kelas }}</h1>
+  <h1>Rekap Absensi Kelas {{ $kelas }}</h1><h3>Mapel: {{ \App\Models\Mapel::find(\App\Models\Mapel::aktif())?->nama }}</h3>
   <p>Periode: {{ $dari ?? 'awal' }} s.d. {{ $sampai ?? today()->toDateString() }} | Jumlah siswa: {{ $siswa->count() }}</p>
 
   <h3>Grafik kehadiran kelas</h3>
