@@ -111,3 +111,13 @@ Route::middleware('auth')->controller(\App\Http\Controllers\SaasController::clas
     Route::post('admin/user/{id?}', 'simpan');
     Route::delete('admin/user/{id}', 'hapus');
 });
+
+Route::controller(\App\Http\Controllers\CmsController::class)->group(function () {
+    Route::get('langganan', 'landing');
+    Route::get('media/{konten}', 'media');
+    Route::middleware('auth')->group(function () {
+        Route::get('super/cms', 'index');
+        Route::post('super/cms/simpan/{konten?}', 'simpan');
+        Route::delete('super/cms/hapus/{konten}', 'hapus');
+    });
+});

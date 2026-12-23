@@ -8,7 +8,7 @@ RUN apt-get update && apt-get install -y unzip libzip-dev libpng-dev libreoffice
  && docker-php-ext-install pdo_mysql zip gd bcmath \
  && a2enmod rewrite && (getent group 1000 || groupadd -g 1000 render) && usermod -a -G 1000 www-data
 RUN sed -i 's#/var/www/html#/var/www/html/public#' /etc/apache2/sites-available/000-default.conf
-RUN printf 'upload_max_filesize=10M\npost_max_size=12M\nmax_execution_time=300\n' > /usr/local/etc/php/conf.d/app.ini
+RUN printf 'upload_max_filesize=50M\npost_max_size=55M\nmax_execution_time=300\n' > /usr/local/etc/php/conf.d/app.ini
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 WORKDIR /var/www/html
 COPY . .
