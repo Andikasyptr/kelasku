@@ -62,16 +62,57 @@
   <details class="card mb-3"><summary class="cursor-pointer font-bold">{{ $p }}</summary><p class="mt-2 text-slate-500">{{ $d }}</p></details>@endforeach
 </div></section>
 
-<section id="harga" class="mx-auto max-w-3xl px-4 py-16">
-  <h2 class="text-3xl font-extrabold text-center">Paket langganan</h2>
-  <div class="my-8 grid gap-4 sm:grid-cols-2">@foreach(['Bulanan'=>'Rp.350.000','Tahunan'=>'Rp.1.500.000'] as $p=>$h)<div class="card text-center">{{ $p }}<b class="block text-3xl text-papan">{{ $h }}</b></div>@endforeach</div>
-  @if($errors->any())<p class="card mb-3 text-red-600">{{ $errors->first() }}</p>@endif
-  <form method="post" action="/langganan" class="form">@csrf
-    @foreach(['nama'=>'Nama sekolah','admin_nama'=>'Nama admin','email'=>'Email admin','wa'=>'Nomor WhatsApp'] as $n=>$l)<input name="{{ $n }}" value="{{ old($n) }}" placeholder="{{ $l }}" class="input" required>@endforeach
-    <select name="paket" class="input sm:col-span-2"><option>Bulanan</option><option>Tahunan</option></select>
-    <button class="btn sm:col-span-2">Konfirmasi lewat WhatsApp</button>
-  </form>
-</section>
+\<section id="harga" class="mx-auto max-w-3xl px-4 py-16">     \<h2 class="text-3xl font-extrabold text-center">Paket langganan\</h2>     \<p class="mt-2 text-center text-slate-500">         Nikmati harga spesial untuk berlangganan Kelasku!     \</p>
+
+<div class="my-8 grid gap-4 sm:grid-cols-2">
+
+    {{-- Paket Bulanan --}}
+    <div class="card relative text-center">
+        <span class="absolute right-4 top-4 rounded-full bg-red-100 px-3 py-1 text-xs font-bold text-red-600">
+            PROMO
+        </span>
+
+        <h3 class="text-xl font-bold">Bulanan</h3>
+
+        <p class="mt-4 text-lg text-slate-400 line-through">
+            Rp750.000
+        </p>
+
+        <b class="block text-4xl font-extrabold text-papan">
+            Rp250.000
+        </b>
+
+        <p class="mt-2 text-sm text-slate-500">
+            Per bulan
+        </p>
+    </div>
+
+    {{-- Paket Tahunan --}}
+    <div class="card relative text-center border-2 border-papan">
+        <span class="absolute right-4 top-4 rounded-full bg-red-100 px-3 py-1 text-xs font-bold text-red-600">
+            PROMO
+        </span>
+
+        <h3 class="text-xl font-bold">Tahunan</h3>
+
+        <p class="mt-4 text-lg text-slate-400 line-through">
+            Rp2.500.000
+        </p>
+
+        <b class="block text-4xl font-extrabold text-papan">
+            Rp1.500.000
+        </b>
+
+        <p class="mt-2 text-sm text-slate-500">
+            Per tahun
+        </p>
+
+        <span class="mt-3 inline-block rounded-full bg-green-100 px-3 py-1 text-xs font-bold text-green-700">
+            Hemat Rp1.000.000
+        </span>
+    </div>
+
+</div>
 <footer class="bg-papan px-4 py-8 text-center text-white">
   <p class="text-lg font-extrabold">Kelasku</p>
   <p class="mt-2 text-sm text-white/80">&copy; {{ date('Y') }} by <b class="text-kapur">Muhammad Andika Anjas Syaputra, S.Kom. Gr.</b></p>
