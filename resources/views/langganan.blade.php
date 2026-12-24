@@ -64,7 +64,7 @@
 
 <section id="harga" class="mx-auto max-w-3xl px-4 py-16">
   <h2 class="text-3xl font-extrabold text-center">Paket langganan</h2>
-  <div class="my-8 grid gap-4 sm:grid-cols-2">@foreach(['Bulanan'=>'Rp150.000','Tahunan'=>'Rp1.500.000'] as $p=>$h)<div class="card text-center">{{ $p }}<b class="block text-3xl text-papan">{{ $h }}</b></div>@endforeach</div>
+  <div class="my-8 grid gap-4 sm:grid-cols-2">@foreach(['Bulanan'=>'Rp.350.000','Tahunan'=>'Rp.1.500.000'] as $p=>$h)<div class="card text-center">{{ $p }}<b class="block text-3xl text-papan">{{ $h }}</b></div>@endforeach</div>
   @if($errors->any())<p class="card mb-3 text-red-600">{{ $errors->first() }}</p>@endif
   <form method="post" action="/langganan" class="form">@csrf
     @foreach(['nama'=>'Nama sekolah','admin_nama'=>'Nama admin','email'=>'Email admin','wa'=>'Nomor WhatsApp'] as $n=>$l)<input name="{{ $n }}" value="{{ old($n) }}" placeholder="{{ $l }}" class="input" required>@endforeach
