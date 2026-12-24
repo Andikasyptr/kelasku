@@ -153,3 +153,9 @@ Route::middleware('auth')->controller(\App\Http\Controllers\SoalController::clas
 });
 
 Route::post('soal/{task}/ubah/{id}', [\App\Http\Controllers\SoalController::class, 'simpan'])->middleware('auth');
+
+Route::middleware('auth')->controller(\App\Http\Controllers\HasilController::class)->group(function () {
+    Route::get('hasil/{task}', 'daftar');
+    Route::get('hasil/{task}/{id}', 'lihat');
+    Route::post('hasil/{task}/{id}', 'nilai');
+});
