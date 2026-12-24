@@ -11,7 +11,7 @@
 <form method="post" action="/soal/{{ $task->id }}" enctype="multipart/form-data" class="form">@csrf
   <select name="tipe" id="tipe" class="input"><option value="pg">Pilihan ganda</option><option value="pgk">Pilihan ganda kompleks</option><option value="bs">Benar/Salah</option><option value="isian">Isian singkat</option><option value="jodoh">Menjodohkan</option><option value="uraian">Uraian</option></select>
   <input type="number" name="poin" value="10" min="1" max="100" class="input" title="Poin">
-  <textarea name="teks" id="teks" dir="auto" rows="4" class="input sm:col-span-2" placeholder="Soal atau stimulus. Rumus: $\frac{a}{b}$" required>{{ old('teks') }}</textarea>
+  <textarea name="teks" id="teks" dir="auto" rows="4" class="input sm:col-span-2" placeholder="Soal atau stimulus." required>{{ old('teks') }}</textarea>
   <div id="pratinjau" dir="auto" class="soal sm:col-span-2"></div>
   <label class="text-sm sm:col-span-2">Gambar soal<input type="file" name="gambar" accept="image/*" class="input"></label>
   <div data-untuk="pg pgk" class="grid gap-2 sm:col-span-2">
@@ -48,4 +48,5 @@
   tipe.onchange = atur; atur();
   teks.oninput = () => { lihat.textContent = teks.value; window.MathJax?.typesetPromise?.([lihat]); };
 </script>
+@include('editor')
 @endsection

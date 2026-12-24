@@ -25,7 +25,7 @@ class SoalController extends Controller {
     public function simpan(Request $r, Task $task) {
         $this->guru();
         $r->validate(['tipe'=>'required|in:pg,pgk,bs,isian,jodoh,uraian', 'teks'=>'required', 'poin'=>'required|integer|between:1,100',
-            'gambar'=>'nullable|image|max:500', 'opsi_gambar.*'=>'nullable|image|max:500']);
+            'gambar'=>'nullable|image|max:2048', 'opsi_gambar.*'=>'nullable|image|max:2048']);
         $data = [];
         if (in_array($r->tipe, ['pg', 'pgk'])) {
             $opsi = []; $kunci = [];
