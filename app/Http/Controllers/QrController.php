@@ -13,6 +13,7 @@ class QrController extends Controller
     public function tampil(Request $r)
     {
         $kelas = $r->validate(['kelas' => 'required'])['kelas'];
+        abort_unless(in_array($kelas, $r->user()->kelas_ajar ?? []), 403);
         $habis = (intdiv(time(), 600) + 1) * 600;
         $url = URL::temporarySignedRoute('hadir', now()->setTimestamp($habis), ['kelas' => $kelas, 'mapel' => \App\Models\Mapel::aktif()]);
 

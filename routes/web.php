@@ -131,3 +131,13 @@ Route::middleware('auth')->controller(\App\Http\Controllers\ImportController::cl
     Route::get('admin/template/{peran}', 'template')->whereIn('peran', ['guru', 'siswa']);
     Route::post('admin/impor/{peran}', 'impor')->whereIn('peran', ['guru', 'siswa']);
 });
+
+Route::post('admin/guru/{id}/kelas', function (\Illuminate\Http\Request $r, $id) {
+    abort_unless($r->user()->role === 'admin', 403);
+    $d = $r->validate(['kelas' => 'array', 'kelas.*' => 'string|max:20', 'lain' => 'nullable|string|max:200']);
+    $kelas = collect($d['kelas'] ?? [])->merge(explode(',', $d['lain'] ?? ''))
+        ->map(fn ($k) => trim($k))->filter()->unique()->values()->all();
+    \App\Models\User::where('role', 'guru')->findOrFail($id)->update(['kelas_ajar' => $kelas]);
+
+    return back()->with('ok', 'Kelas guru disimpan.');
+})->middleware('auth');

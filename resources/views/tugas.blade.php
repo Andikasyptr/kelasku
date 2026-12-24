@@ -4,7 +4,7 @@
 @can('guru')
 <form method="post" action="/tugas" class="form">@csrf
   <select name="jenis" class="input"><option value="tugas">Tugas</option><option value="ulangan">Ulangan harian</option></select>
-  <input name="kelas" class="input" placeholder="Kelas" required>
+  @include('pilih-kelas')
   <input name="judul" class="input" placeholder="Judul" required>
   <input type="date" name="tenggat" class="input" required>
   <textarea name="instruksi" class="input sm:col-span-2" placeholder="Instruksi"></textarea>

@@ -3,6 +3,10 @@
 <h1 class="text-3xl font-extrabold mb-4">Data siswa</h1>
 
 
+<select id="kelas" class="input mb-3">
+  <option value="">Semua kelas saya</option>
+  @foreach(auth()->user()->kelas_ajar ?? [] as $k)<option>{{ $k }}</option>@endforeach
+</select>
 <input id="cari" class="input mb-3" placeholder="Cari nama, NIS, atau kelas">
 <div class="card !p-0 overflow-x-auto">
   <table class="w-full text-left text-sm whitespace-nowrap">
@@ -36,7 +40,9 @@
   </table>
 </div>
 <script>
-  document.getElementById('cari').oninput = e => document.querySelectorAll('[data-baris]')
-    .forEach(tr => tr.hidden = !tr.textContent.toLowerCase().includes(e.target.value.toLowerCase()));
+  const cari = document.getElementById('cari'), kelas = document.getElementById('kelas');
+  cari.oninput = kelas.onchange = () => document.querySelectorAll('[data-baris]').forEach(tr =>
+    tr.hidden = !tr.textContent.toLowerCase().includes(cari.value.toLowerCase())
+      || (kelas.value && tr.cells[3].textContent.trim() !== kelas.value));
 </script>
 @endsection

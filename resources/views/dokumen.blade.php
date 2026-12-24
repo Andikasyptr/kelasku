@@ -4,7 +4,7 @@
 @can('guru')
 <form method="post" action="/dokumen" enctype="multipart/form-data" class="form">@csrf
   <select name="jenis" class="input"><option>ATP</option><option>Materi</option></select>
-  <input name="kelas" class="input" placeholder="Kelas, mis. XI RPL 1" required>
+  @include('pilih-kelas')
   <input name="judul" class="input" placeholder="Judul dokumen" required>
   <input type="file" name="file" class="input" required>
   <button class="btn sm:col-span-2">Unggah dokumen</button>

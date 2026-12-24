@@ -4,7 +4,7 @@
 @can('guru')
 <form method="post" action="/agenda" class="form">@csrf
   <input type="date" name="tanggal" value="{{ today()->toDateString() }}" class="input" required>
-  <input name="kelas" class="input" placeholder="Kelas" required>
+  @include('pilih-kelas')
   <input name="materi" class="input sm:col-span-2" placeholder="Materi atau kegiatan" required>
   <textarea name="catatan" class="input sm:col-span-2" placeholder="Catatan"></textarea>
   <button class="btn sm:col-span-2">Simpan agenda</button>

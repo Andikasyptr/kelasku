@@ -44,6 +44,7 @@
       <button type="button" class="btn" data-form="{{ $role }}">+ Tambah</button>
     </div>
     @include('impor-admin')
+    @if($role === 'guru') @include('ajar') @endif
     <input class="input mb-3" data-cari placeholder="Cari nama, email, NIS, atau kelas">
     <div class="card !p-0 overflow-x-auto">
       <table class="w-full whitespace-nowrap text-left text-sm">
