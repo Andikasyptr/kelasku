@@ -26,6 +26,6 @@ class AuthController extends Controller
         $r->session()->invalidate();
         $r->session()->regenerateToken();
 
-        return redirect('login');
+        return redirect('langganan');
     }
 }
