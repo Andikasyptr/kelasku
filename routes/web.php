@@ -127,3 +127,5 @@ Route::middleware('auth')->controller(\App\Http\Controllers\SuperController::cla
     Route::post('super/{school}/admin/{id?}', 'admin');
     Route::delete('super/admin/{id}', 'hapus');
 });
+
+Route::post('super/pelanggan', [\App\Http\Controllers\SuperController::class, 'pelanggan'])->middleware('auth');

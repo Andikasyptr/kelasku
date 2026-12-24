@@ -99,7 +99,17 @@
 <dialog id="mAdmin" class="{{ $modal }}">
   <form id="fa" method="post" class="grid gap-3">@csrf
     <h2 id="ja" class="text-lg font-extrabold"></h2>
-    <select id="pilih" class="input">@foreach($items as $s)<option value="{{ $s->id }}">{{ $s->nama }}</option>@endforeach</select>
+    <select id="pilih" class="input">
+      <option value="">Sekolah baru</option>
+      @foreach($items->whereNotIn('id', $admins->pluck('school_id')) as $s)<option value="{{ $s->id }}">{{ $s->nama }} (belum punya admin)</option>@endforeach
+    </select>
+    <fieldset id="baru" class="grid gap-3">
+      <input name="sekolah" class="input" placeholder="Nama sekolah" required>
+      <label class="text-sm">Aktif dari<input type="date" name="mulai" class="input" required></label>
+      <label class="text-sm">Sampai<input type="date" name="berakhir" class="input" required></label>
+      <select name="paket" class="input"><option>Bulanan</option><option>Tahunan</option></select>
+      <select name="status_bayar" class="input"><option>Menunggu pembayaran</option><option>Lunas</option><option>Belum lunas</option></select>
+    </fieldset>
     <input name="name" class="input" placeholder="Nama" required>
     <input type="email" name="email" class="input" placeholder="Email login" required>
     <input type="password" name="password" class="input" autocomplete="new-password">
@@ -129,9 +139,13 @@
   semua('[data-admin]').forEach(b => b.onclick = () => {
     const a = b.dataset.admin ? JSON.parse(b.dataset.admin) : null, f = fa.elements;
     fa.reset();
-    if (a) pilih.value = a.school_id;
-    pilih.disabled = !!a;
-    const arah = () => fa.action = `/super/${pilih.value}/admin` + (a ? `/${a.id}` : '');
+    pilih.hidden = !!a;
+    const arah = () => {
+      const buatBaru = !a && !pilih.value;
+      baru.hidden = baru.disabled = !buatBaru;
+      baru.classList.toggle('grid', buatBaru);
+      fa.action = a ? `/super/${a.school_id}/admin/${a.id}` : buatBaru ? '/super/pelanggan' : `/super/${pilih.value}/admin`;
+    };
     pilih.onchange = arah;
     arah();
     f.name.value = a?.name ?? '';
