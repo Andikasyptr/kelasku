@@ -12,24 +12,32 @@ use OpenSpout\Writer\XLSX\Writer;
 
 class ImportController extends Controller
 {
-    private const KOLOM = ['Nama', 'NIS', 'Kelas', 'Email', 'Kata Sandi'];
+    private const KOLOM = [
+        'guru' => ['Nama', 'Email', 'Kata Sandi'],
+        'siswa' => ['Nama', 'NIS', 'Kelas', 'Email', 'Kata Sandi'],
+    ];
 
-    public function template()
+    public function template(string $peran)
     {
+        abort_unless(auth()->user()->role === 'admin', 403);
         $path = tempnam(sys_get_temp_dir(), 'tpl');
         $w = new Writer();
         $w->openToFile($path);
-        $w->addRow(Row::fromValues(self::KOLOM));
+        $w->addRow(Row::fromValues(self::KOLOM[$peran]));
         $w->close();
 
-        return response()->download($path, 'template-siswa.xlsx')->deleteFileAfterSend();
+        return response()->download($path, "template-$peran.xlsx")->deleteFileAfterSend();
     }
 
-    public function impor(Request $r)
+    public function impor(Request $r, string $peran)
     {
+        abort_unless($r->user()->role === 'admin', 403);
         $r->validate(['excel' => 'required|file|extensions:xlsx|max:2048']);
         set_time_limit(300);
 
+        $sekolah = $r->user()->school_id;
+        $kolom = self::KOLOM[$peran];
+        $jumlah = count($kolom);
         $akun = [];
         $gagal = [];
         $reader = new Reader();
@@ -41,12 +49,12 @@ class ImportController extends Controller
                 foreach ($sheet->getRowIterator() as $no => $row) {
                     $v = array_map(
                         fn ($x) => trim((string) ($x instanceof \DateTimeInterface ? '' : $x)),
-                        array_slice(array_pad($row->toArray(), 5, ''), 0, 5)
+                        array_slice(array_pad($row->toArray(), $jumlah, ''), 0, $jumlah)
                     );
 
                     if ($no === 1) {
-                        if ($v !== self::KOLOM) {
-                            return back()->withErrors(['excel' => 'Judul kolom tidak sesuai. Gunakan template.']);
+                        if ($v !== $kolom) {
+                            return back()->withErrors(['excel' => "Judul kolom salah. Gunakan template $peran."]);
                         }
                         continue;
                     }
@@ -54,29 +62,38 @@ class ImportController extends Controller
                         continue;
                     }
 
-                    [$nama, $nis, $kelas, $email, $sandi] = $v;
-                    $data = [
-                        'name' => $nama,
-                        'nis' => $nis,
-                        'kelas' => $kelas,
-                        'email' => strtolower($email ?: $nis.'.'.auth()->user()->school_id.'@siswa.kelasku.test'),
-                        'password' => $sandi ?: Str::password(8, symbols: false),
-                    ];
+                    $x = array_combine($kolom, $v);
+                    $email = $x['Email'];
+                    if ($peran === 'siswa' && $email === '' && $x['NIS'] !== '') {
+                        $email = $x['NIS'].'.'.$sekolah.'@siswa.kelasku.test';
+                    }
 
-                    $cek = Validator::make($data, [
+                    $data = [
+                        'name' => $x['Nama'],
+                        'email' => strtolower($email),
+                        'password' => $x['Kata Sandi'] ?: Str::password(8, symbols: false),
+                    ];
+                    $aturan = [
                         'name' => 'required|max:100',
-                        'nis' => 'required|unique:users,nis,NULL,id,school_id,'.auth()->user()->school_id,
-                        'kelas' => 'required|max:20',
                         'email' => 'required|email|unique:users,email',
                         'password' => 'required|min:8',
-                    ]);
+                    ];
 
+                    if ($peran === 'siswa') {
+                        $data += ['nis' => $x['NIS'], 'kelas' => $x['Kelas']];
+                        $aturan += [
+                            'nis' => "required|unique:users,nis,NULL,id,school_id,$sekolah",
+                            'kelas' => 'required|max:20',
+                        ];
+                    }
+
+                    $cek = Validator::make($data, $aturan);
                     if ($cek->fails()) {
                         $gagal[] = "Baris $no: ".$cek->errors()->first();
                         continue;
                     }
 
-                    User::create($data + ['role' => 'siswa']);
+                    User::create($data + ['role' => $peran, 'school_id' => $sekolah]);
                     $akun[] = $data;
                 }
                 break; // hanya sheet pertama
@@ -88,7 +105,7 @@ class ImportController extends Controller
         }
 
         return back()
-            ->with('ok', count($akun).' akun dibuat.')
-            ->with(compact('akun', 'gagal'));
+            ->with('ok', count($akun)." akun $peran dibuat.")
+            ->with(compact('akun', 'gagal', 'peran'));
     }
 }

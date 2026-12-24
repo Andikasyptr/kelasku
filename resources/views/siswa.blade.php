@@ -1,17 +1,7 @@
 @extends('layout')
 @section('isi')
 <h1 class="text-3xl font-extrabold mb-4">Data siswa</h1>
-@include('impor')
 
-<details class="card mb-6">
-  <summary class="cursor-pointer font-bold">Tambah satu siswa</summary>
-  <form method="post" action="/siswa" class="grid gap-3 sm:grid-cols-2 mt-4">@csrf
-    @foreach(['name'=>'Nama','nis'=>'NIS','kelas'=>'Kelas, mis. XI RPL 1','email'=>'Email','password'=>'Kata sandi (min. 8)'] as $n=>$l)
-      <input name="{{ $n }}" type="{{ in_array($n, ['email','password']) ? $n : 'text' }}" value="{{ $n === 'password' ? '' : old($n) }}" placeholder="{{ $l }}" class="input" required>
-    @endforeach
-    <button class="btn">Tambah siswa</button>
-  </form>
-</details>
 
 <input id="cari" class="input mb-3" placeholder="Cari nama, NIS, atau kelas">
 <div class="card !p-0 overflow-x-auto">
@@ -40,7 +30,7 @@
           </td>
         </tr>
       @empty
-        <tr><td colspan="6" class="px-4 py-6 text-center">Belum ada siswa. Tambahkan atau impor dari Excel.</td></tr>
+        <tr><td colspan="6" class="px-4 py-6 text-center">Belum ada siswa. Hubungi admin sekolah.</td></tr>
       @endforelse
     </tbody>
   </table>

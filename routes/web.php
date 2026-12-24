@@ -36,7 +36,6 @@ Route::middleware('auth')->group(function () {
             Route::post('tugas', 'tugas');
             Route::post('tugas/{task}/nilai', 'nilai');
             Route::get('siswa', 'siswa');
-            Route::post('siswa', 'tambahSiswa');
         });
         Route::controller(KelolaController::class)->group(function () {
             Route::get('kelola/{jenis}', 'index');
@@ -47,8 +46,6 @@ Route::middleware('auth')->group(function () {
     });
 });
 Route::middleware(['auth', 'can:guru'])->group(function () {
-    Route::get('siswa/template', [\App\Http\Controllers\ImportController::class, 'template']);
-    Route::post('siswa/impor', [\App\Http\Controllers\ImportController::class, 'impor']);
 });
 
 Route::get('unduh-rekap', [\App\Http\Controllers\UnduhController::class, 'rekap'])->middleware(['auth', 'can:guru']);
@@ -129,3 +126,8 @@ Route::middleware('auth')->controller(\App\Http\Controllers\SuperController::cla
 });
 
 Route::post('super/pelanggan', [\App\Http\Controllers\SuperController::class, 'pelanggan'])->middleware('auth');
+
+Route::middleware('auth')->controller(\App\Http\Controllers\ImportController::class)->group(function () {
+    Route::get('admin/template/{peran}', 'template')->whereIn('peran', ['guru', 'siswa']);
+    Route::post('admin/impor/{peran}', 'impor')->whereIn('peran', ['guru', 'siswa']);
+});
