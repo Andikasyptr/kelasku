@@ -151,3 +151,5 @@ Route::middleware('auth')->controller(\App\Http\Controllers\SoalController::clas
     Route::get('ujian/{task}', 'ujian');
     Route::post('ujian/{task}', 'kirim');
 });
+
+Route::post('soal/{task}/ubah/{id}', [\App\Http\Controllers\SoalController::class, 'simpan'])->middleware('auth');

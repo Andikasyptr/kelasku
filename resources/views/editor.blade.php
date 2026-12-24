@@ -51,8 +51,8 @@
     ed.dir = 'auto';
     ed.className = 'input soal ' + (asli.tagName === 'TEXTAREA' ? 'min-h-28' : 'min-h-11');
     ed.setAttribute('aria-label', asli.placeholder || 'Kunci jawaban');
-    asli.value.split(/(\$[^$]+\$)/).forEach(p =>
-      ed.append(/^\$[^$]+\$$/.test(p) ? chip(p.slice(1, -1)) : p));
+    asli.value.split(/((?<!\\)\$[^$]+(?<!\\)\$)/).forEach((p, i) =>
+      ed.append(i % 2 ? chip(p.slice(1, -1)) : p.replace(/\\\$/g, '$')));
     tombol.type = 'button';
     tombol.textContent = '∑ Rumus';
     tombol.className = 'mt-1 text-sm font-semibold text-papan cursor-pointer';

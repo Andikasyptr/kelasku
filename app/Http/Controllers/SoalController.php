@@ -22,18 +22,26 @@ class SoalController extends Controller {
         Soal::create(['task_id'=>$task->id, 'tipe'=>'lampiran', 'teks'=>$f ? $f->getClientOriginalName() : $r->link, 'media'=>$f ? $this->uri($f) : null]);
         return back()->with('ok', 'Lampiran ditambahkan.');
     }
-    public function simpan(Request $r, Task $task) {
+    public function simpan(Request $r, Task $task, $id = null) {
         $this->guru();
+        $lama = $id ? Soal::where('task_id', $task->id)->where('tipe', '!=', 'lampiran')->findOrFail($id) : null;
         $r->validate(['tipe'=>'required|in:pg,pgk,bs,isian,jodoh,uraian', 'teks'=>'required', 'poin'=>'required|integer|between:1,100',
             'gambar'=>'nullable|image|max:2048', 'opsi_gambar.*'=>'nullable|image|max:2048']);
+
+        $dijawab = Submission::where('task_id', $task->id)->whereNotNull('jawaban')->get();
+        if ($lama && $lama->tipe !== $r->tipe && $dijawab->count())
+            return back()->withInput()->withErrors(['tipe'=>'Tipe soal tidak bisa diganti karena sudah ada siswa yang menjawab.']);
+
         $data = [];
         if (in_array($r->tipe, ['pg', 'pgk'])) {
             $opsi = []; $kunci = [];
             foreach (range(0, 4) as $i) {
-                $t = $r->input("opsi.$i"); $g = $r->file("opsi_gambar.$i");
-                if (blank($t) && !$g) continue;
+                $t = $r->input("opsi.$i");
+                $g = $r->file("opsi_gambar.$i");
+                $gambar = $g ? $this->uri($g) : (in_array($i, $r->input('hapus_opsi', [])) ? null : ($lama?->data['opsi'][$i]['g'] ?? null));
+                if (blank($t) && !$gambar) continue;
                 if (in_array($i, $r->input('kunci', []))) $kunci[] = count($opsi);
-                $opsi[] = ['t'=>$t, 'g'=>$g ? $this->uri($g) : null];
+                $opsi[] = ['t'=>$t, 'g'=>$gambar];
             }
             if (count($opsi) < 2 || !$kunci || ($r->tipe === 'pg' && count($kunci) !== 1))
                 return back()->withInput()->withErrors(['opsi'=>'Isi minimal 2 opsi dan tandai kunci (pilihan ganda biasa hanya 1).']);
@@ -47,9 +55,26 @@ class SoalController extends Controller {
             if (!$baris) return back()->withInput()->withErrors(['baris'=>'Format kunci jawaban belum benar.']);
             $data = ['kunci'=>$baris];
         }
-        Soal::create(['task_id'=>$task->id, 'tipe'=>$r->tipe, 'teks'=>$r->teks, 'poin'=>$r->poin, 'data'=>$data,
-            'media'=>$r->file('gambar') ? $this->uri($r->file('gambar')) : null]);
-        return back()->with('ok', 'Soal ditambahkan.');
+
+        $isian = ['task_id'=>$task->id, 'tipe'=>$r->tipe, 'teks'=>$r->teks, 'poin'=>$r->poin, 'data'=>$data,
+            'media'=>$r->file('gambar') ? $this->uri($r->file('gambar')) : ($r->boolean('hapus_gambar') ? null : $lama?->media)];
+
+        if (!$lama) {
+            Soal::create($isian);
+            return back()->with('ok', 'Soal ditambahkan.');
+        }
+
+        $lama->update($isian);
+        $semua = $this->soal($task);
+        foreach ($dijawab as $s) {   // hitung ulang nilai siswa
+            $j = $s->jawaban;
+            if (!array_key_exists($lama->id, $j['skor'])) continue;
+            $skor = $this->skor($lama, $j['isi'][$lama->id] ?? null);
+            if ($skor === null && $j['skor'][$lama->id] !== null) $skor = min($lama->poin, $j['skor'][$lama->id]);
+            $j['skor'][$lama->id] = $skor;
+            $s->update(['jawaban'=>$j, 'nilai'=>$this->nilai($semua, $j['skor'])]);
+        }
+        return redirect("soal/{$task->id}")->with('ok', 'Soal diperbarui.');
     }
     public function hapus(Task $task, $id) {
         $this->guru(); Soal::where('task_id', $task->id)->findOrFail($id)->delete();
