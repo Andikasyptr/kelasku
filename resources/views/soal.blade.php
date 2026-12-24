@@ -29,6 +29,7 @@
 @foreach($soal as $q)
 <div class="card mb-2"><p class="text-sm font-bold">{{ $loop->iteration }}. {{ strtoupper($q->tipe) }}, {{ $q->poin }} poin</p>
   <p dir="auto" class="soal">{{ $q->teks }}</p>
+  @include('isi-soal')
   <form method="post" action="/soal/{{ $task->id }}/{{ $q->id }}" onsubmit="return confirm('Hapus soal?')">@csrf @method('delete')<button class="text-red-600">Hapus</button></form></div>
 @endforeach
 
