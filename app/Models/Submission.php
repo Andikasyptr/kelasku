@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Submission extends Model
 {
     protected $guarded = ['id'];
+    protected $casts = ['jawaban' => 'array'];
 
     protected static function booted(): void
     {

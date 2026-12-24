@@ -3,6 +3,7 @@
 <h1 class="text-2xl font-extrabold">{{ $task->judul }}</h1>
 <p class="text-slate-500">Kelas {{ $task->kelas }}, tenggat {{ $task->tenggat }}</p>
 <p class="my-4 whitespace-pre-line">{{ $task->instruksi }}</p>
+@include('tombol-soal')
 @can('guru')<form method="post" action="/tugas/{{ $task->id }}/nilai">@csrf @endcan
 @forelse($siswa as $s)
   @php $j = $jawab->get($s->id); @endphp

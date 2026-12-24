@@ -141,3 +141,13 @@ Route::post('admin/guru/{id}/kelas', function (\Illuminate\Http\Request $r, $id)
 
     return back()->with('ok', 'Kelas guru disimpan.');
 })->middleware('auth');
+
+Route::middleware('auth')->controller(\App\Http\Controllers\SoalController::class)->group(function () {
+    Route::get('soal/{task}', 'kelola');
+    Route::post('soal/{task}', 'simpan');
+    Route::post('soal/{task}/lampiran', 'lampiran');
+    Route::post('soal/{task}/koreksi/{id}', 'koreksi');
+    Route::delete('soal/{task}/{id}', 'hapus');
+    Route::get('ujian/{task}', 'ujian');
+    Route::post('ujian/{task}', 'kirim');
+});
