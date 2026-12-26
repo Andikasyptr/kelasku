@@ -17,7 +17,10 @@ class Tenant {
         if ($u->role === 'siswa' && $u->hp && \App\Models\School::find($u->school_id)?->jenis === 'bimbel' && !$r->is('bimbel', 'bimbel/*')) {
             $aktif = \App\Models\Daftar::with('paket')->where('user_id', $u->id)->where('berakhir', '>=', today()->toDateString())->get();
             if ($aktif->isEmpty()) return redirect('bimbel');
-            $d = $aktif->first(fn ($x) => $x->paket->kelas === $u->kelas) ?? $aktif->first();
+            $m = session('mapel_id');
+            $d = $aktif->first(fn ($x) => $x->paket->mapel_id == $m && $x->paket->kelas === $u->kelas)
+                ?? $aktif->first(fn ($x) => $x->paket->mapel_id == $m)
+                ?? $aktif->first(fn ($x) => $x->paket->kelas === $u->kelas) ?? $aktif->first();
             if ($u->kelas !== $d->paket->kelas) $u->update(['kelas' => $d->paket->kelas]);
             session(['mapel_id' => $d->paket->mapel_id]);
         }

@@ -50,6 +50,7 @@ class BimbelController extends Controller {
         $this->harus('siswa');
         abort_unless(Daftar::where('user_id', auth()->id())->where('paket_id', $paket->id)->first()?->aktif(), 403);
         auth()->user()->update(['kelas'=>$paket->kelas]);
+        session(['mapel_id'=>$paket->mapel_id]);
         return redirect('/');
     }
     public function admin() {
