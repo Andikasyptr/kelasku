@@ -17,6 +17,6 @@
   <tr class="bg-papan text-white">@foreach(['Siswa','HP','Kelas','Biaya','Status','Sampai','Aksi'] as $h)<th class="p-3">{{ $h }}</th>@endforeach</tr>
   @foreach($tagihan as $t)<tr class="border-t"><td class="p-3">{{ $t->user?->name }}</td><td class="p-3">{{ $t->user?->hp }}</td><td class="p-3">{{ $t->paket->kelas }}</td><td class="p-3">{{ number_format($t->harga, 0, ',', '.') }}</td>
     <td class="p-3">{{ $t->status === 'Lunas' && !$t->aktif() ? 'Kedaluwarsa' : $t->status }}</td><td class="p-3">{{ $t->berakhir ?? '-' }}</td>
-    <td class="p-3">@if($t->status !== 'Lunas')<form method="post" action="/admin/lunas/{{ $t->id }}" onsubmit="return confirm('Bukti transfer sudah dicek?')">@csrf<button class="btn">Tandai lunas</button></form>@endif</td></tr>@endforeach
+    <td class="p-3">@if($t->status !== 'Lunas')<form method="post" action="/admin/lunas/{{ $t->id }}" onsubmit="return confirm('Bukti transfer sudah dicek?')">@csrf<button class="btn">Tandai lunas</button></form><form method="post" action="/admin/batal/{{ $t->id }}" onsubmit="return confirm('Batalkan pesanan ini?')">@csrf @method('delete')<button class="mt-2 text-red-600">Batalkan</button></form>@endif</td></tr>@endforeach
 </table></div>
 @endsection

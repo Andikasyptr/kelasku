@@ -70,6 +70,17 @@ class BimbelController extends Controller {
             ['jenjang'=>$d['jenjang'], 'mapel_id'=>$m->id, 'harga'=>$d['harga']]);
         return back()->with('ok', 'Kelas disimpan.');
     }
+    public function batal($id) {
+        $u = auth()->user();
+        abort_unless(in_array($u->role, ['siswa', 'admin']), 403);
+        $this->harus($u->role);
+        $q = Daftar::where('status', '!=', 'Lunas');
+        $u->role === 'siswa' ? $q->where('user_id', $u->id) : $q->whereIn('paket_id', $this->milik()->select('id'));
+        $d = $q->findOrFail($id);
+        // perpanjangan: masa aktif yang sudah dibayar tetap ada
+        $d->berakhir ? $d->update(['status' => 'Lunas']) : $d->delete();
+        return back()->with('ok', 'Pesanan kelas dibatalkan.');
+    }
     public function lunas($id) {
         $this->harus('admin');
         $d = Daftar::whereIn('paket_id', $this->milik()->select('id'))->where('status', '!=', 'Lunas')->findOrFail($id);

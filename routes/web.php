@@ -187,3 +187,8 @@ Route::get('daftar-les', function () {
 })->middleware('guest');
 
 Route::redirect('daftar-ulang', '/bimbel')->middleware('auth');
+
+Route::middleware('auth')->controller(\App\Http\Controllers\BimbelController::class)->group(function () {
+    Route::delete('bimbel/batal/{id}', 'batal');
+    Route::delete('admin/batal/{id}', 'batal');
+});
