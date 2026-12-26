@@ -86,6 +86,18 @@ class BimbelController extends Controller {
         $this->harus('siswa');
         return view('riwayat', ['items'=>\App\Models\Pembayaran::where('user_id', auth()->id())->latest()->get()]);
     }
+    public function konfirmasi() {
+        $this->harus('siswa');
+        Daftar::where('user_id', auth()->id())->where('status', 'Menunggu pembayaran')->update(['status' => 'Menunggu verifikasi']);
+        return redirect('bimbel/bayar');
+    }
+    public function status() {
+        $this->harus('siswa');
+        return response()->json([
+            'menunggu' => Daftar::where('user_id', auth()->id())->where('status', 'Menunggu verifikasi')->count(),
+            'bayar' => \App\Models\Pembayaran::where('user_id', auth()->id())->count(),
+        ]);
+    }
     public function lunas($id) {
         $this->harus('admin');
         $d = Daftar::whereIn('paket_id', $this->milik()->select('id'))->where('status', '!=', 'Lunas')->findOrFail($id);

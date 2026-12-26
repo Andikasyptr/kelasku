@@ -212,3 +212,8 @@ Route::middleware('auth')->group(function () {
         return back()->with('ok', 'Data mengajar disimpan.');
     });
 });
+
+Route::middleware('auth')->controller(\App\Http\Controllers\BimbelController::class)->group(function () {
+    Route::post('bimbel/konfirmasi', 'konfirmasi');
+    Route::get('bimbel/status', 'status');
+});
