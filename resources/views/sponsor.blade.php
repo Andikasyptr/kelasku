@@ -4,7 +4,7 @@
     <p class="text-xs font-bold uppercase tracking-widest text-slate-500">Didukung oleh</p>
     @if($e?->logo)<img src="{{ $e->logo }}" alt="Logo Bimbel Elgizer" class="mx-auto my-4 h-24 object-contain">@endif
     <h2 class="text-2xl font-extrabold text-papan">Bimbel Elgizer</h2>
-    <p class="mt-1 font-semibold">Sponsor dan Marketing Resmi Kelasku</p>
+    <!-- <p class="mt-1 font-semibold">Sponsor dan Marketing Resmi Kelasku</p> -->
     <div class="mt-5 flex flex-col justify-center gap-2 sm:flex-row">
       <a href="/daftar-les" class="btn">Daftar les di Elgizer</a>
       @if($e?->wa_bayar)
