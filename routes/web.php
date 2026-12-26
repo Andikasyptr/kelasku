@@ -185,3 +185,5 @@ Route::get('daftar-les', function () {
         ? redirect("bimbel/{$s->id}/daftar")
         : redirect('login')->withErrors(['email' => 'Pendaftaran les belum dibuka. Hubungi admin Elgizer.']);
 })->middleware('guest');
+
+Route::redirect('daftar-ulang', '/bimbel')->middleware('auth');
