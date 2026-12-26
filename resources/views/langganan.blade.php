@@ -66,7 +66,8 @@
     </nav>
 
     {{-- HERO --}}
-    <header class="bg-papan text-white">
+    @include('elgizer')
+<header class="bg-papan text-white">
         <div class="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 md:grid-cols-2 md:py-28">
 
             <div>
