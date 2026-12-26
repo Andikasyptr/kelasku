@@ -1,7 +1,9 @@
 @extends('layout')
 @section('isi')
 @php
-  $daftarKelas = \App\Models\User::where('role','siswa')->whereNotNull('kelas')->distinct()->orderBy('kelas')->pluck('kelas');
+  $daftarKelas = \App\Models\School::find(auth()->user()->school_id)?->jenis === 'bimbel'
+    ? collect(auth()->user()->kelas_ajar ?? [])
+    : \App\Models\User::where('role','siswa')->whereNotNull('kelas')->distinct()->orderBy('kelas')->pluck('kelas');
   $jam = \App\Models\Attendance::whereIn('user_id', $siswa->pluck('id'))->where('tanggal', $tanggal)->pluck('updated_at', 'user_id');
   $sudah = $siswa->filter(fn ($s) => isset($status[$s->id]))->count();
   $warna = ['Hadir'=>'peer-checked:bg-emerald-600', 'Sakit'=>'peer-checked:bg-amber-500', 'Izin'=>'peer-checked:bg-sky-600', 'Alpa'=>'peer-checked:bg-red-600'];

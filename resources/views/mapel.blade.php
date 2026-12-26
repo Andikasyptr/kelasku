@@ -7,6 +7,7 @@
       @endforeach
     </select>
   </form>
+  @if(auth()->user()->hp)<a href="/bimbel" class="font-semibold text-papan">Kelas dan tagihan</a>@endif
   @can('guru')
     <details>
       <summary class="cursor-pointer text-sm font-semibold text-papan">Atur mapel</summary>

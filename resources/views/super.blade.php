@@ -46,6 +46,12 @@
         <tr data-baris class="border-t border-slate-200">
           <td class="px-4 py-3">
             <b>{{ $s->nama }}</b>
+            <form method="post" action="/super/{{ $s->id }}/jenis">@csrf
+              <select name="jenis" class="input !w-auto my-1" onchange="this.form.submit()">
+                <option value="sekolah" @selected($s->jenis !== 'bimbel')>Sekolah</option>
+                <option value="bimbel" @selected($s->jenis === 'bimbel')>Bimbel</option>
+              </select>
+            </form>
             @forelse($admins->where('school_id', $s->id) as $adm)
               <p class="text-slate-500">Admin: {{ $adm->email }}</p>
             @empty

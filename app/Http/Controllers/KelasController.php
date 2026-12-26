@@ -83,7 +83,7 @@ class KelasController extends Controller
         $this->cek($task->kelas);
 
         $siswa = auth()->user()->can('guru')
-            ? User::where('role', 'siswa')->where('kelas', $task->kelas)->orderBy('name')->get()
+            ? User::where('role', 'siswa')->diKelas($task->kelas)->orderBy('name')->get()
             : collect([auth()->user()]);
 
         $jawab = Submission::where('task_id', $task->id)->get()->keyBy('user_id');

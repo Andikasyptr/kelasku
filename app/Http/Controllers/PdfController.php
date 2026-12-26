@@ -17,7 +17,7 @@ class PdfController extends Controller
             'sampai' => 'nullable|date',
         ]);
 
-        $siswa = User::where('role', 'siswa')->where('kelas', $data['kelas'])->orderBy('name')->get();
+        $siswa = User::where('role', 'siswa')->diKelas($data['kelas'])->orderBy('name')->get();
 
         $absen = Attendance::whereIn('user_id', $siswa->pluck('id'))
             ->when($data['dari'] ?? null, fn ($q, $t) => $q->where('tanggal', '>=', $t))

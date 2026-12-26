@@ -18,6 +18,7 @@
   @foreach($menu as $id => $label)
     <button type="button" data-menu="{{ $id }}" class="whitespace-nowrap rounded-xl px-4 py-2.5 text-left text-sm font-semibold cursor-pointer">{{ $label }}</button>
   @endforeach
+  @if($sekolah->jenis === 'bimbel')<a href="/admin/bimbel" class="whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-semibold">Bimbel</a>@endif
   <form method="post" action="/logout" class="md:mt-auto">@csrf
     <button class="w-full rounded-xl px-4 py-2.5 text-left text-sm font-semibold text-red-600 cursor-pointer">Keluar</button>
   </form>

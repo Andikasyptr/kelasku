@@ -11,7 +11,7 @@ class HasilController extends Controller {
     public function daftar(Task $task) {
         $this->soal($task);
         return view('hasil', ['task'=>$task,
-            'siswa'=>User::where('role','siswa')->where('kelas',$task->kelas)->orderBy('name')->get(),
+            'siswa'=>User::where('role','siswa')->diKelas($task->kelas)->orderBy('name')->get(),
             'jawab'=>Submission::where('task_id',$task->id)->get()->keyBy('user_id')]);
     }
     public function lihat(Task $task, $id) {

@@ -70,7 +70,7 @@ class GuruController extends Controller
             'nilai.*' => 'nullable|integer|between:0,100',
         ]);
 
-        $ids = User::where('role', 'siswa')->where('kelas', $task->kelas)->pluck('id');
+        $ids = User::where('role', 'siswa')->diKelas($task->kelas)->pluck('id');
 
         foreach ($ids as $id) {
             Submission::updateOrCreate(
@@ -88,7 +88,7 @@ class GuruController extends Controller
         $kelas = $r->query('kelas');
         $tanggal = $r->query('tanggal', today()->toDateString());
 
-        $siswa = User::where('role', 'siswa')->where('kelas', $kelas)->orderBy('name')->get();
+        $siswa = User::where('role', 'siswa')->diKelas($kelas)->orderBy('name')->get();
 
         $status = Attendance::whereIn('user_id', $siswa->pluck('id'))
             ->where('tanggal', $tanggal)

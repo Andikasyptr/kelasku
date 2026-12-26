@@ -81,7 +81,7 @@
                 </p>
 
                 <div class="mt-8 flex flex-wrap gap-3">
-                    <a href="#harga" class="rounded-xl bg-kapur px-6 py-3 font-bold text-slate-900">
+                    <a href="/daftar-les" class="w-full rounded-xl bg-white px-6 py-4 text-center text-lg font-extrabold text-slate-900 sm:w-auto">🎓 Siswa baru? Daftar Les Elgizer di sini</a><a href="#harga" class="rounded-xl bg-kapur px-6 py-3 font-bold text-slate-900">
                         Mulai Berlangganan
                     </a>
 

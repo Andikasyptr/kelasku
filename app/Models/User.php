@@ -17,7 +17,7 @@ class User extends Authenticatable
             $u = auth()->user();
             if ($u->school_id) $q->where('users.school_id', $u->school_id);
             if ($u->role === 'guru') {
-                $q->where(fn ($w) => $w->where('users.role', '!=', 'siswa')->orWhereIn('users.kelas', $u->kelas_ajar ?? []));
+                $q->where(fn ($w) => $w->where('users.role', '!=', 'siswa')->orWhere(fn ($x) => $x->whereNull('users.hp')->whereIn('users.kelas', $u->kelas_ajar ?? []))->orWhereIn('users.id', static::idBimbel($u->kelas_ajar ?? [])));
             }
         });
         static::creating(function ($m) {
@@ -29,6 +29,14 @@ class User extends Authenticatable
                 abort_unless(in_array($m->kelas, $u->kelas_ajar ?? []), 403, 'Anda tidak mengajar kelas ini.');
             }
         });
+    }
+
+    public static function idBimbel(array $kelas) {
+        return \Illuminate\Support\Facades\DB::table('daftar_kelas as d')->join('pakets as p', 'p.id', '=', 'd.paket_id')
+            ->whereIn('p.kelas', $kelas)->where('d.berakhir', '>=', today()->toDateString())->select('d.user_id');
+    }
+    public function scopeDiKelas($q, $k) {
+        return $q->where(fn ($w) => $w->where(fn ($x) => $x->whereNull('users.hp')->where('users.kelas', $k))->orWhereIn('users.id', static::idBimbel([(string) $k])));
     }
 
     protected function casts(): array

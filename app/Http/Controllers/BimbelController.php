@@ -1,0 +1,68 @@
+<?php
+namespace App\Http\Controllers;
+use App\Models\{School, User, Paket, Daftar, Mapel};
+use Illuminate\Http\Request;
+
+class BimbelController extends Controller {
+    private function sekolah() { return School::findOrFail(auth()->user()->school_id); }
+    private function harus($role) { abort_unless(auth()->user()->role === $role && $this->sekolah()->jenis === 'bimbel', 403); }
+    private function buku(School $s) { abort_unless($s->jenis === 'bimbel' && $s->berlaku(), 404); }
+    private function milik() { return Paket::where('school_id', auth()->user()->school_id); }
+
+    public function form(School $school) { $this->buku($school); return view('daftar', ['s'=>$school]); }
+    public function daftar(Request $r, School $school) {
+        $this->buku($school);
+        $d = $r->validate(['name'=>'required|max:100', 'hp'=>'required|digits_between:9,15|unique:users', 'alamat'=>'required|max:200',
+            'asal_sekolah'=>'required|max:100', 'tingkat'=>'required|max:20', 'password'=>'required|min:8|confirmed']);
+        $u = User::create($d + ['email'=>$d['hp'].'@bimbel.local', 'role'=>'siswa', 'school_id'=>$school->id]);
+        auth()->login($u); $r->session()->regenerate();
+        return redirect('bimbel');
+    }
+    public function index() {
+        $this->harus('siswa');
+        return view('bimbel', ['paket'=>$this->milik()->orderBy('kelas')->get()->groupBy('jenjang'),
+            'punya'=>Daftar::where('user_id', auth()->id())->get()->keyBy('paket_id')]);
+    }
+    public function pesan(Request $r) {
+        $this->harus('siswa');
+        $r->validate(['paket'=>'required|array', 'setuju'=>'accepted']);
+        foreach ($this->milik()->findMany($r->paket) as $p)
+            Daftar::updateOrCreate(['user_id'=>auth()->id(), 'paket_id'=>$p->id], ['harga'=>$p->harga, 'status'=>'Menunggu pembayaran']);
+        return redirect('bimbel/bayar');
+    }
+    public function bayar() {
+        $this->harus('siswa');
+        return view('bayar', ['s'=>$this->sekolah(), 'items'=>Daftar::with('paket')->where('user_id', auth()->id())->where('status', '!=', 'Lunas')->get()]);
+    }
+    public function buka(Paket $paket) {
+        $this->harus('siswa');
+        abort_unless(Daftar::where('user_id', auth()->id())->where('paket_id', $paket->id)->first()?->aktif(), 403);
+        auth()->user()->update(['kelas'=>$paket->kelas]);
+        return redirect('/');
+    }
+    public function admin() {
+        $this->harus('admin');
+        return view('admin-bimbel', ['s'=>$this->sekolah(), 'paket'=>$this->milik()->orderBy('kelas')->get(),
+            'tagihan'=>Daftar::with('paket', 'user')->whereIn('paket_id', $this->milik()->select('id'))->latest('updated_at')->get()]);
+    }
+    public function atur(Request $r) {
+        $this->harus('admin');
+        $this->sekolah()->update($r->validate(['rekening'=>'required|max:500', 'wa_bayar'=>'required|digits_between:9,15']));
+        return back()->with('ok', 'Pengaturan disimpan.');
+    }
+    public function paket(Request $r) {
+        $this->harus('admin');
+        $d = $r->validate(['jenjang'=>'required|in:SD,SMP,SMA,SMK', 'mapel'=>'required|max:15', 'harga'=>'required|integer|min:1000']);
+        $m = Mapel::firstOrCreate(['nama'=>$d['mapel']]);
+        Paket::updateOrCreate(['school_id'=>auth()->user()->school_id, 'kelas'=>$d['jenjang'].' '.$d['mapel']],
+            ['jenjang'=>$d['jenjang'], 'mapel_id'=>$m->id, 'harga'=>$d['harga']]);
+        return back()->with('ok', 'Kelas disimpan.');
+    }
+    public function lunas($id) {
+        $this->harus('admin');
+        $d = Daftar::whereIn('paket_id', $this->milik()->select('id'))->where('status', '!=', 'Lunas')->findOrFail($id);
+        $mulai = $d->berakhir && $d->aktif() ? \Carbon\Carbon::parse($d->berakhir) : today();
+        $d->update(['status'=>'Lunas', 'berakhir'=>$mulai->addMonthNoOverflow()->toDateString()]);
+        return back()->with('ok', 'Pembayaran diverifikasi.');
+    }
+}

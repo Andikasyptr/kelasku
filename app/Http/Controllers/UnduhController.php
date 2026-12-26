@@ -20,7 +20,7 @@ class UnduhController extends Controller
             'sampai' => 'nullable|date',
         ]);
 
-        $siswa = User::where('role', 'siswa')->where('kelas', $data['kelas'])->orderBy('name')->get();
+        $siswa = User::where('role', 'siswa')->diKelas($data['kelas'])->orderBy('name')->get();
         $tasks = Task::where('kelas', $data['kelas'])->orderBy('jenis')->orderBy('tenggat')->get();
 
         $absen = Attendance::whereIn('user_id', $siswa->pluck('id'))

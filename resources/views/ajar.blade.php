@@ -1,4 +1,4 @@
-@php $semua = $items->pluck('kelas')->merge($items->pluck('kelas_ajar')->flatten())->filter()->unique()->sort(); @endphp
+@php $semua = $items->pluck('kelas')->merge($items->pluck('kelas_ajar')->flatten())->merge(\App\Models\Paket::where('school_id', auth()->user()->school_id)->pluck('kelas'))->filter()->unique()->sort(); @endphp
 <div class="card mb-4">
   <h2 class="mb-2 font-bold">Kelas yang diajar</h2>
   @foreach($items->where('role', 'guru') as $g)

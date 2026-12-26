@@ -166,3 +166,22 @@ Route::post('super/{school}/jenis', function (\Illuminate\Http\Request $r, \App\
 
     return back()->with('ok', 'Jenis pelanggan disimpan.');
 })->middleware('auth');
+
+Route::controller(\App\Http\Controllers\BimbelController::class)->group(function () {
+    Route::get('bimbel/{school}/daftar', 'form')->middleware('guest');
+    Route::post('bimbel/{school}/daftar', 'daftar')->middleware(['guest', 'throttle:10,1']);
+    Route::middleware('auth')->group(function () {
+        Route::get('bimbel', 'index'); Route::get('bimbel/bayar', 'bayar');
+        Route::post('bimbel/pesan', 'pesan'); Route::post('bimbel/buka/{paket}', 'buka');
+        Route::get('admin/bimbel', 'admin'); Route::post('admin/bimbel', 'atur');
+        Route::post('admin/paket', 'paket'); Route::post('admin/lunas/{id}', 'lunas');
+    });
+});
+
+Route::get('daftar-les', function () {
+    $s = \App\Models\School::where('jenis', 'bimbel')->where('nama', 'like', '%elgizer%')->first();
+
+    return $s?->berlaku()
+        ? redirect("bimbel/{$s->id}/daftar")
+        : redirect('login')->withErrors(['email' => 'Pendaftaran les belum dibuka. Hubungi admin Elgizer.']);
+})->middleware('guest');

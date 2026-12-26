@@ -47,7 +47,7 @@ class KelolaController extends Controller {
         return response()->streamDownload(function () use ($kelas) {
             $f = fopen('php://output','w');
             fputcsv($f, ['Nama','NIS','Hadir','Sakit','Izin','Alpa','Rata Tugas','Rata Ulangan']);
-            foreach (User::where('role','siswa')->where('kelas',$kelas)->orderBy('name')->get() as $s) {
+            foreach (User::where('role','siswa')->diKelas($kelas)->orderBy('name')->get() as $s) {
                 $h = Attendance::where('user_id',$s->id)->pluck('status')->countBy();
                 $rata = fn ($j) => round(Submission::where('user_id',$s->id)
                     ->whereIn('task_id', Task::where('jenis',$j)->where('kelas',$kelas)->select('id'))->avg('nilai') ?? 0, 1);

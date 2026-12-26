@@ -17,7 +17,7 @@ class QrController extends Controller
         $habis = (intdiv(time(), 600) + 1) * 600;
         $url = URL::temporarySignedRoute('hadir', now()->setTimestamp($habis), ['kelas' => $kelas, 'mapel' => \App\Models\Mapel::aktif()]);
 
-        $siswa = User::where('role', 'siswa')->where('kelas', $kelas)->pluck('name', 'id');
+        $siswa = User::where('role', 'siswa')->diKelas($kelas)->pluck('name', 'id');
         $hadir = Attendance::whereIn('user_id', $siswa->keys())
             ->where('tanggal', today()->toDateString())->where('status', 'Hadir')->pluck('user_id');
 

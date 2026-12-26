@@ -37,8 +37,8 @@
       @endif
 
       <form id="form" method="post" action="/login" class="grid gap-4">@csrf
-        <label class="text-sm font-semibold">Email
-          <input class="input mt-1" type="email" name="email" value="{{ old('email') }}" autocomplete="username" placeholder="nama@sekolah.sch.id" required autofocus>
+        <label class="text-sm font-semibold">Email atau nomor HP
+          <input class="input mt-1" type="text" name="email" value="{{ old('email') }}" autocomplete="username" placeholder="nama@sekolah.sch.id" required autofocus>
         </label>
         <div class="text-sm font-semibold">
           <label for="sandi">Kata sandi</label>
@@ -53,6 +53,7 @@
           <span id="teks">Masuk</span>
         </button>
       </form>
+      <a href="/daftar-les" class="mt-4 block rounded-xl border-2 border-papan px-4 py-3 text-center font-bold text-papan">Siswa baru? Daftar Les Elgizer</a>
       <p class="mt-6 text-center text-xs text-slate-500">Lupa kata sandi? Hubungi guru Anda.</p>
     </div>
   </main>
