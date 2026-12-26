@@ -159,3 +159,10 @@ Route::middleware('auth')->controller(\App\Http\Controllers\HasilController::cla
     Route::get('hasil/{task}/{id}', 'lihat');
     Route::post('hasil/{task}/{id}', 'nilai');
 });
+
+Route::post('super/{school}/jenis', function (\Illuminate\Http\Request $r, \App\Models\School $school) {
+    abort_unless($r->user()->role === 'superadmin', 403);
+    $school->update($r->validate(['jenis' => 'required|in:sekolah,bimbel']));
+
+    return back()->with('ok', 'Jenis pelanggan disimpan.');
+})->middleware('auth');
