@@ -20,7 +20,7 @@
             'alur' => 'Alur',
             'video' => 'Video',
             'panduan' => 'Panduan',
-            'harga' => 'Harga'
+            'harga' => 'Harga Aplikasi'
         ];
     @endphp
 
@@ -82,7 +82,7 @@
 
                 <div class="mt-8 flex flex-wrap gap-3">
                     <a href="#harga" class="rounded-xl bg-kapur px-6 py-3 font-bold text-slate-900">
-                        Mulai Berlangganan
+                        Langganan untuk Sekolah / Bimbel
                     </a>
 
                     <a href="#alur" class="rounded-xl border border-white/40 px-6 py-3 font-bold">
@@ -293,16 +293,17 @@
         </div>
     </section>
 
-    <!-- {{-- PAKET LANGGANAN --}}
+    {{-- PAKET LANGGANAN --}}
     <section id="harga" class="mx-auto max-w-3xl px-4 py-16">
 
         <h2 class="text-center text-3xl font-extrabold">
-            Paket Langganan
+            Harga Aplikasi Kelasku
         </h2>
 
-        <p class="mt-2 text-center text-slate-500">
-            Nikmati harga spesial untuk berlangganan Kelasku!
-        </p>
+        <div class="mt-4 rounded-2xl border-2 border-amber-400 bg-amber-50 p-4 text-center text-slate-800">
+            <p class="font-extrabold">Hanya untuk sekolah dan pemilik bimbel yang ingin memakai aplikasi ini.</p>
+            <p class="mt-1 text-sm">Ini <b>BUKAN biaya les</b> Bimbel Elgizer. Wali murid tidak perlu membayar paket di bawah.</p>
+        </div>
 
         {{-- INFORMASI PROMO --}}
         <div class="mx-auto mt-6 w-fit rounded-2xl border border-red-200 bg-red-50 px-6 py-4 text-center shadow-sm">
@@ -406,7 +407,7 @@
             @csrf
 
             @foreach ([
-                'nama' => 'Nama sekolah',
+                'nama' => 'Nama sekolah atau bimbel',
                 'admin_nama' => 'Nama admin',
                 'email' => 'Email admin',
                 'wa' => 'Nomor WhatsApp'
@@ -441,7 +442,7 @@
 
         </form>
 
-    </section> -->
+    </section>
 
     {{-- FOOTER --}}
     @include('sponsor')
