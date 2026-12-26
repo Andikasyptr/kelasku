@@ -192,3 +192,5 @@ Route::middleware('auth')->controller(\App\Http\Controllers\BimbelController::cl
     Route::delete('bimbel/batal/{id}', 'batal');
     Route::delete('admin/batal/{id}', 'batal');
 });
+
+Route::get('bimbel/riwayat', [\App\Http\Controllers\BimbelController::class, 'riwayat'])->middleware('auth');

@@ -82,11 +82,18 @@ class BimbelController extends Controller {
         $d->berakhir ? $d->update(['status' => 'Lunas']) : $d->delete();
         return back()->with('ok', 'Pesanan kelas dibatalkan.');
     }
+    public function riwayat() {
+        $this->harus('siswa');
+        return view('riwayat', ['items'=>\App\Models\Pembayaran::where('user_id', auth()->id())->latest()->get()]);
+    }
     public function lunas($id) {
         $this->harus('admin');
         $d = Daftar::whereIn('paket_id', $this->milik()->select('id'))->where('status', '!=', 'Lunas')->findOrFail($id);
         $mulai = $d->berakhir && $d->aktif() ? \Carbon\Carbon::parse($d->berakhir) : today();
-        $d->update(['status'=>'Lunas', 'berakhir'=>$mulai->addMonthNoOverflow()->toDateString()]);
+        $sampai = $mulai->copy()->addMonthNoOverflow();
+        $d->update(['status'=>'Lunas', 'berakhir'=>$sampai->toDateString()]);
+        \App\Models\Pembayaran::create(['user_id'=>$d->user_id, 'kelas'=>$d->paket->kelas, 'harga'=>$d->harga,
+            'mulai'=>$mulai->toDateString(), 'sampai'=>$sampai->toDateString()]);
         return back()->with('ok', 'Pembayaran diverifikasi.');
     }
 }
