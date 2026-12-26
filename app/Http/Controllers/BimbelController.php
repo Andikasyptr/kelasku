@@ -12,6 +12,18 @@ class BimbelController extends Controller {
     public function form(School $school) { $this->buku($school); return view('daftar', ['s'=>$school]); }
     public function daftar(Request $r, School $school) {
         $this->buku($school);
+        $lama = User::where('school_id', $school->id)->where('role', 'siswa')->where('hp', $r->input('hp'))->first();
+        if ($lama) {
+            if (! \Illuminate\Support\Facades\Hash::check((string) $r->input('password'), $lama->password)) {
+                return back()->withInput($r->except('password', 'password_confirmation'))
+                    ->withErrors(['password' => 'Nomor HP sudah terdaftar. Masukkan kata sandi lama Anda.']);
+            }
+            $lama->update($r->validate(['name' => 'required|max:100', 'alamat' => 'required|max:200',
+                'asal_sekolah' => 'required|max:100', 'tingkat' => 'required|max:20']));
+            auth()->login($lama);
+            $r->session()->regenerate();
+            return redirect('bimbel');
+        }
         $d = $r->validate(['name'=>'required|max:100', 'hp'=>'required|digits_between:9,15|unique:users', 'alamat'=>'required|max:200',
             'asal_sekolah'=>'required|max:100', 'tingkat'=>'required|max:20', 'password'=>'required|min:8|confirmed']);
         $u = User::create($d + ['email'=>$d['hp'].'@bimbel.local', 'role'=>'siswa', 'school_id'=>$school->id]);

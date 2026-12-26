@@ -11,7 +11,7 @@
     </div>
     <div class="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
       <a href="/bimbel/{{ $elgizer->id }}/daftar" class="btn text-center">Daftar siswa baru</a>
-      <a href="/daftar-ulang" class="rounded-xl bg-white px-5 py-2.5 text-center font-semibold">Daftar ulang</a>
+      <a href="/daftar-les" class="rounded-xl bg-white px-5 py-2.5 text-center font-semibold">Daftar ulang</a>
     </div>
   </div>
 </section>
