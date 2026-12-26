@@ -194,3 +194,21 @@ Route::middleware('auth')->controller(\App\Http\Controllers\BimbelController::cl
 });
 
 Route::get('bimbel/riwayat', [\App\Http\Controllers\BimbelController::class, 'riwayat'])->middleware('auth');
+
+Route::middleware('auth')->group(function () {
+    Route::post('admin/mapel', function (\Illuminate\Http\Request $r) {
+        abort_unless($r->user()->role === 'admin', 403);
+        $d = $r->validate(['nama' => 'required|max:100']);
+        \App\Models\Mapel::firstOrCreate($d);
+        return back()->with('ok', 'Mapel ditambahkan.');
+    });
+    Route::post('admin/guru/{id}/ajar', function (\Illuminate\Http\Request $r, $id) {
+        abort_unless($r->user()->role === 'admin', 403);
+        $d = $r->validate(['kelas' => 'array', 'kelas.*' => 'string|max:20', 'lain' => 'nullable|string|max:200', 'mapel' => 'array']);
+        \App\Models\User::where('role', 'guru')->findOrFail($id)->update([
+            'kelas_ajar' => collect($d['kelas'] ?? [])->merge(explode(',', $d['lain'] ?? ''))->map(fn ($k) => trim($k))->filter()->unique()->values()->all(),
+            'mapel_ajar' => \App\Models\Mapel::findMany($d['mapel'] ?? [])->pluck('id')->all(),
+        ]);
+        return back()->with('ok', 'Data mengajar disimpan.');
+    });
+});

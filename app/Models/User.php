@@ -41,6 +41,6 @@ class User extends Authenticatable
 
     protected function casts(): array
     {
-        return ['password' => 'hashed', 'kelas_ajar' => 'array'];
+        return ['password' => 'hashed', 'kelas_ajar' => 'array', 'mapel_ajar' => 'array'];
     }
 }

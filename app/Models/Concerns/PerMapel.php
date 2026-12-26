@@ -17,6 +17,7 @@ trait PerMapel
         });
         static::creating(function ($m) {
             $m->mapel_id ??= Mapel::aktif();
+            abort_if(! $m->mapel_id && auth()->user()?->role === 'guru', 403, 'Mapel Anda belum diatur admin.');
         });
         static::saving(function ($m) {
             $u = auth()->hasUser() ? auth()->user() : null;

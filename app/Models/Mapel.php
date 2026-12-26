@@ -14,6 +14,10 @@ class Mapel extends Model {
                 $q->whereIn('mapels.id', DB::table('daftar_kelas as d')->join('pakets as p', 'p.id', '=', 'd.paket_id')
                     ->where('d.user_id', $u->id)->where('d.berakhir', '>=', today()->toDateString())->select('p.mapel_id'));
             }
+            if ($u?->role === 'guru') { // hanya mapel yang diajar
+                $dariKelas = DB::table('pakets')->where('school_id', $u->school_id)->whereIn('kelas', $u->kelas_ajar ?? [])->pluck('mapel_id')->all();
+                $q->whereIn('mapels.id', array_merge($u->mapel_ajar ?? [], $dariKelas));
+            }
         });
         static::creating(function ($m) { $m->school_id ??= auth()->user()?->school_id; });
     }
