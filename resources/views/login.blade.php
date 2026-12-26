@@ -56,6 +56,7 @@
       <a href="/daftar-les" class="mt-4 block rounded-xl border-2 border-papan px-4 py-3 text-center font-bold text-papan">Siswa baru? Daftar Les Elgizer</a>
       <p class="mt-6 text-center text-xs text-slate-500">Lupa kata sandi? Hubungi guru Anda.</p>
     </div>
+    <p class="mt-4 text-center text-xs font-semibold text-slate-500">Sponsor dan Marketing: Bimbel Elgizer</p>
   </main>
 
 <script>

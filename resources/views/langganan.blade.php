@@ -444,7 +444,8 @@
     </section>
 
     {{-- FOOTER --}}
-    <footer class="bg-papan px-4 py-8 text-center text-white">
+    @include('sponsor')
+<footer class="bg-papan px-4 py-8 text-center text-white">
 
         <p class="text-lg font-extrabold">
             Kelasku
