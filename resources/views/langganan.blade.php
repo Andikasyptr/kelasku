@@ -293,7 +293,7 @@
         </div>
     </section>
 
-    {{-- PAKET LANGGANAN --}}
+    <!-- {{-- PAKET LANGGANAN --}}
     <section id="harga" class="mx-auto max-w-3xl px-4 py-16">
 
         <h2 class="text-center text-3xl font-extrabold">
@@ -441,7 +441,7 @@
 
         </form>
 
-    </section>
+    </section> -->
 
     {{-- FOOTER --}}
     @include('sponsor')
