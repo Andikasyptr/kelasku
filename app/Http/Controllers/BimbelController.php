@@ -100,12 +100,17 @@ class BimbelController extends Controller {
     }
     public function lunas($id) {
         $this->harus('admin');
-        $d = Daftar::whereIn('paket_id', $this->milik()->select('id'))->where('status', '!=', 'Lunas')->findOrFail($id);
-        $mulai = $d->berakhir && $d->aktif() ? \Carbon\Carbon::parse($d->berakhir) : today();
-        $sampai = $mulai->copy()->addMonthNoOverflow();
-        $d->update(['status'=>'Lunas', 'berakhir'=>$sampai->toDateString()]);
-        \App\Models\Pembayaran::create(['user_id'=>$d->user_id, 'kelas'=>$d->paket->kelas, 'harga'=>$d->harga,
-            'mulai'=>$mulai->toDateString(), 'sampai'=>$sampai->toDateString()]);
-        return back()->with('ok', 'Pembayaran diverifikasi.');
+        $d = Daftar::with('paket')->whereIn('paket_id', $this->milik()->select('id'))->where('status', '!=', 'Lunas')->findOrFail($id);
+        $in = request()->validate(['bulan'=>'nullable|date_format:Y-m', 'jumlah'=>'nullable|integer|between:1,6']);
+        $awal = !empty($in['bulan']) ? \Carbon\Carbon::createFromFormat('!Y-m', $in['bulan'])
+            : \App\Models\Pembayaran::periodeBerikut($d->user_id, $d->paket->kelas);
+        for ($i = 0; $i < ($in['jumlah'] ?? 1); $i++) {
+            $p = $awal->copy()->addMonthsNoOverflow($i);
+            \App\Models\Pembayaran::firstOrCreate(
+                ['user_id'=>$d->user_id, 'kelas'=>$d->paket->kelas, 'periode'=>$p->toDateString()],
+                ['harga'=>$d->harga, 'mulai'=>$p->toDateString(), 'sampai'=>$p->copy()->endOfMonth()->toDateString()]);
+        }
+        $d->update(['status'=>'Lunas', 'berakhir'=>\App\Models\Pembayaran::where('user_id', $d->user_id)->where('kelas', $d->paket->kelas)->max('sampai')]);
+        return back()->with('ok', 'Pembayaran diterima.');
     }
 }

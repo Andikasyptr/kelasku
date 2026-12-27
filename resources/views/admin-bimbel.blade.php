@@ -17,17 +17,7 @@
   @if(session('ok'))<p class="card mb-4 text-papan">{{ session('ok') }}</p>@endif
   @if($errors->any())<p class="card mb-4 text-red-600">{{ $errors->first() }}</p>@endif
 
-  <section data-isi="bayar">
-    <h1 class="text-2xl font-extrabold">Pembayaran siswa</h1>
-    <p class="mb-4 text-slate-500">Cek bukti transfer di WhatsApp, lalu tekan Tandai lunas.</p>
-    <div class="mb-4 grid grid-cols-2 gap-2 md:grid-cols-4">
-      @foreach($label as $k=>[$n,$w])<button type="button" data-saring="{{ $k }}" class="card !p-3 text-left cursor-pointer"><b class="text-2xl">{{ $hitung[$k] ?? 0 }}</b><p class="text-sm text-slate-500">{{ $n }}</p></button>@endforeach
-    </div>
-    <div class="mb-3 flex gap-2"><input id="cari" class="input" placeholder="Cari nama, HP, atau kelas"><button type="button" data-saring="" class="btn whitespace-nowrap">Tampilkan semua</button></div>
-    <div class="card !p-0 overflow-x-auto"><table class="w-full whitespace-nowrap text-left text-sm">
-      <thead class="bg-papan text-white"><tr>@foreach(['Siswa','Mapel yang diikuti','Tagihan','Aksi'] as $h)<th class="p-3">{{ $h }}</th>@endforeach</tr></thead>
-      <tbody>@include('baris-siswa')</tbody></table></div>
-  </section>
+  <section data-isi="bayar">@include('bayar-admin')</section>
 
   <section data-isi="rekap" hidden>
     <div class="mb-4 flex flex-wrap items-center justify-between gap-2"><h1 class="text-2xl font-extrabold">Rekap per kelas ({{ $tagihan->pluck('user_id')->unique()->count() }} siswa)</h1><a href="/admin/bimbel/pdf" class="btn !bg-red-700">⬇ Unduh PDF</a></div>
@@ -73,11 +63,5 @@
   }
   semua('[data-menu]').forEach(b => b.onclick = () => buka(b.dataset.menu));
   buka(sessionStorage.getItem('menuBimbel') || 'bayar');
-  let pilih = '';
-  const cari = document.getElementById('cari');
-  const tapis = () => semua('[data-kondisi]').forEach(tr => tr.hidden =
-    (pilih && tr.dataset.kondisi !== pilih) || !tr.textContent.toLowerCase().includes(cari.value.toLowerCase()));
-  cari.oninput = tapis;
-  semua('[data-saring]').forEach(b => b.onclick = () => { pilih = b.dataset.saring; tapis(); });
 </script>
 </body></html>
