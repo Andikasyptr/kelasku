@@ -228,3 +228,13 @@ Route::get('admin/bimbel/pdf', function () {
     return \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf-bimbel', compact('s', 'paket', 'tagihan'))
         ->setPaper('a4', 'landscape')->download('rekap-bimbel.pdf');
 })->middleware('auth');
+
+Route::post('admin/lunas-siswa/{uid}', function ($uid) {
+    $u = auth()->user();
+    abort_unless($u->role === 'admin', 403);
+    $ids = \App\Models\Daftar::where('user_id', $uid)->where('status', '!=', 'Lunas')
+        ->whereIn('paket_id', \App\Models\Paket::where('school_id', $u->school_id)->select('id'))->pluck('id');
+    foreach ($ids as $id) app(\App\Http\Controllers\BimbelController::class)->lunas($id);
+
+    return back()->with('ok', $ids->count().' mapel ditandai lunas.');
+})->middleware('auth');

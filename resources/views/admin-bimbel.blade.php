@@ -5,7 +5,7 @@
   $rp = fn ($n) => 'Rp'.number_format($n, 0, ',', '.');
   $kondisi = fn ($t) => $t->status !== 'Lunas' ? ($t->status === 'Menunggu verifikasi' ? 'verifikasi' : 'belum') : ($t->aktif() ? 'lunas' : 'habis');
   $label = ['verifikasi'=>['Perlu diperiksa','bg-amber-600'], 'belum'=>['Belum bayar','bg-red-600'], 'lunas'=>['Lunas','bg-emerald-600'], 'habis'=>['Masa habis','bg-slate-600']];
-  $hitung = $tagihan->countBy($kondisi);
+  $hitung = $tagihan->groupBy('user_id')->map(fn ($l) => collect(['verifikasi','belum','habis','lunas'])->first(fn ($k) => $l->contains(fn ($t) => $kondisi($t) === $k)))->countBy();
   $tombol = 'whitespace-nowrap rounded-xl px-4 py-2.5 text-left text-sm font-semibold cursor-pointer';
 @endphp
 <aside class="sticky top-0 z-10 flex gap-1 overflow-x-auto border-b border-slate-200 bg-white p-3 md:fixed md:inset-y-0 md:w-60 md:flex-col md:border-r md:p-4">
@@ -25,30 +25,12 @@
     </div>
     <div class="mb-3 flex gap-2"><input id="cari" class="input" placeholder="Cari nama, HP, atau kelas"><button type="button" data-saring="" class="btn whitespace-nowrap">Tampilkan semua</button></div>
     <div class="card !p-0 overflow-x-auto"><table class="w-full whitespace-nowrap text-left text-sm">
-      <thead class="bg-papan text-white"><tr>@foreach(['Siswa','Kelas les','Status','Biaya','Aktif sampai','Aksi'] as $h)<th class="p-3">{{ $h }}</th>@endforeach</tr></thead>
-      <tbody>
-      @forelse($tagihan as $t)
-        @php $k = $kondisi($t); $hp = preg_replace('/^0/', '62', $t->user?->hp ?? ''); @endphp
-        <tr data-kondisi="{{ $k }}" class="border-t border-slate-200">
-          <td class="p-3"><b>{{ $t->user?->name }}</b><br><span class="text-slate-500">{{ $t->user?->hp }} | Sekolah: {{ $t->user?->tingkat }}</span></td>
-          <td class="p-3">{{ $t->paket->kelas }}</td>
-          <td class="p-3"><span class="rounded-full px-3 py-1 text-xs font-bold text-white {{ $label[$k][1] }}">{{ $label[$k][0] }}</span></td>
-          <td class="p-3">{{ $rp($t->harga) }}</td><td class="p-3">{{ $t->berakhir ?? '-' }}</td>
-          <td class="p-3"><div class="flex gap-2">
-            @if($t->status !== 'Lunas')
-              <form method="post" action="/admin/lunas/{{ $t->id }}" onsubmit="return confirm('Bukti transfer sudah dicek?')">@csrf<button class="btn">Tandai lunas</button></form>
-              <form method="post" action="/admin/batal/{{ $t->id }}" onsubmit="return confirm('Batalkan pesanan?')">@csrf @method('delete')<button class="p-2 text-red-600 cursor-pointer">Batalkan</button></form>
-            @elseif($t->berakhir <= today()->addDays(7)->toDateString())
-              <a class="font-semibold text-papan" target="_blank" rel="noopener" href="https://wa.me/{{ $hp }}?text={{ rawurlencode('Halo '.$t->user?->name.', masa aktif les '.$t->paket->kelas.' sampai '.$t->berakhir.'. Silakan perpanjang lewat portal.') }}">Ingatkan via WA</a>
-            @endif
-          </div></td>
-        </tr>
-      @empty<tr><td colspan="6" class="p-6 text-center">Belum ada siswa yang memilih kelas.</td></tr>@endforelse
-      </tbody></table></div>
+      <thead class="bg-papan text-white"><tr>@foreach(['Siswa','Mapel yang diikuti','Tagihan','Aksi'] as $h)<th class="p-3">{{ $h }}</th>@endforeach</tr></thead>
+      <tbody>@include('baris-siswa')</tbody></table></div>
   </section>
 
   <section data-isi="rekap" hidden>
-    <div class="mb-4 flex flex-wrap items-center justify-between gap-2"><h1 class="text-2xl font-extrabold">Rekap per kelas</h1><a href="/admin/bimbel/pdf" class="btn !bg-red-700">⬇ Unduh PDF</a></div>
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-2"><h1 class="text-2xl font-extrabold">Rekap per kelas ({{ $tagihan->pluck('user_id')->unique()->count() }} siswa)</h1><a href="/admin/bimbel/pdf" class="btn !bg-red-700">⬇ Unduh PDF</a></div>
     <div class="grid gap-3 sm:grid-cols-2">
       @forelse($paket as $p)
         @php $d = $tagihan->where('paket_id', $p->id); $lunas = $d->filter(fn ($t) => $kondisi($t) === 'lunas')->count(); @endphp
