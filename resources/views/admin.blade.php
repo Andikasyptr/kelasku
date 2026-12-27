@@ -57,7 +57,7 @@
           <tr data-baris class="border-t border-slate-200 hover:bg-slate-100">
             <td class="px-4 py-3">{{ $loop->iteration }}</td>
             <td class="px-4 py-3 font-semibold">{{ $u->name }}</td>
-            @if($role === 'siswa')<td class="px-4 py-3">{{ $u->nis }}</td><td class="px-4 py-3">{{ $u->kelas }}</td>@endif
+            @if($role === 'siswa')<td class="px-4 py-3">{{ $u->nis }}</td><td class="px-4 py-3">{{ $u->labelKelas() }}</td>@endif
             <td class="px-4 py-3">{{ $u->email }}</td>
             <td class="px-4 py-3"><div class="flex gap-3">
               <button type="button" class="font-semibold text-papan cursor-pointer" data-form="{{ $role }}" data-u="{{ $u->toJson() }}">Ubah</button>

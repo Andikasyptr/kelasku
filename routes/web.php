@@ -217,3 +217,14 @@ Route::middleware('auth')->controller(\App\Http\Controllers\BimbelController::cl
     Route::post('bimbel/konfirmasi', 'konfirmasi');
     Route::get('bimbel/status', 'status');
 });
+
+Route::get('admin/bimbel/pdf', function () {
+    $u = auth()->user();
+    $s = \App\Models\School::findOrFail($u->school_id);
+    abort_unless($u->role === 'admin' && $s->jenis === 'bimbel', 403);
+    $paket = \App\Models\Paket::where('school_id', $s->id)->orderBy('kelas')->get();
+    $tagihan = \App\Models\Daftar::with('paket', 'user')->whereIn('paket_id', $paket->pluck('id'))->get();
+
+    return \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf-bimbel', compact('s', 'paket', 'tagihan'))
+        ->setPaper('a4', 'landscape')->download('rekap-bimbel.pdf');
+})->middleware('auth');

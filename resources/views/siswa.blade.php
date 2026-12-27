@@ -21,7 +21,7 @@
           <td class="px-4 py-3">{{ $loop->iteration }}</td>
           <td class="px-4 py-3 font-semibold">{{ $s->name }}</td>
           <td class="px-4 py-3">{{ $s->nis }}</td>
-          <td class="px-4 py-3">{{ $s->kelas }}</td>
+          <td class="px-4 py-3">{{ $s->labelKelas() }}</td>
           <td class="px-4 py-3">{{ $s->email }}</td>
           <td class="px-4 py-3">
             <div class="flex gap-3">
@@ -43,6 +43,6 @@
   const cari = document.getElementById('cari'), kelas = document.getElementById('kelas');
   cari.oninput = kelas.onchange = () => document.querySelectorAll('[data-baris]').forEach(tr =>
     tr.hidden = !tr.textContent.toLowerCase().includes(cari.value.toLowerCase())
-      || (kelas.value && tr.cells[3].textContent.trim() !== kelas.value));
+      || (kelas.value && !tr.cells[3].textContent.includes(kelas.value)));
 </script>
 @endsection

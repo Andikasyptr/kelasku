@@ -39,6 +39,13 @@ class User extends Authenticatable
         return $q->where(fn ($w) => $w->where(fn ($x) => $x->whereNull('users.hp')->where('users.kelas', $k))->orWhereIn('users.id', static::idBimbel([(string) $k])));
     }
 
+    public function labelKelas(): string {
+        if (! $this->hp) return $this->kelas ?: '-';
+        $les = \Illuminate\Support\Facades\DB::table('daftar_kelas as d')->join('pakets as p', 'p.id', '=', 'd.paket_id')
+            ->where('d.user_id', $this->id)->where('d.berakhir', '>=', today()->toDateString())->pluck('p.kelas')->join(', ');
+        return 'Sekolah: '.($this->tingkat ?: '-').' | Les: '.($les ?: 'belum aktif');
+    }
+
     protected function casts(): array
     {
         return ['password' => 'hashed', 'kelas_ajar' => 'array', 'mapel_ajar' => 'array'];
