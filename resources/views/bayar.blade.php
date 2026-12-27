@@ -25,7 +25,7 @@
       <div class="flex items-center justify-between gap-3 border-b border-slate-200 py-3">
         <b>{{ $i->paket->kelas }}</b>
         <div class="text-right">{{ $rp($i->harga) }}
-          <form method="post" action="/bimbel/batal/{{ $i->id }}" onsubmit="return confirm('Batalkan? Jangan batalkan jika sudah transfer.')">@csrf @method('delete')<button class="text-sm text-red-600 cursor-pointer">Batalkan</button></form></div>
+          @if(!$i->berakhir)<form method="post" action="/bimbel/batal/{{ $i->id }}" onsubmit="return confirm('Batalkan? Jangan batalkan jika sudah transfer.')">@csrf @method('delete')<button class="text-sm text-red-600 cursor-pointer">Batalkan</button></form>@endif</div>
       </div>
     @endforeach
     <p class="mt-3 flex justify-between text-lg font-extrabold"><span>Total</span><span>{{ $rp($belum->sum('harga')) }}</span></p>

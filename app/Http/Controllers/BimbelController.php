@@ -78,6 +78,7 @@ class BimbelController extends Controller {
         $q = Daftar::where('status', '!=', 'Lunas');
         $u->role === 'siswa' ? $q->where('user_id', $u->id) : $q->whereIn('paket_id', $this->milik()->select('id'));
         $d = $q->findOrFail($id);
+        abort_if($u->role === 'siswa' && $d->berakhir, 403, 'Hubungi admin untuk berhenti.');
         // perpanjangan: masa aktif yang sudah dibayar tetap ada
         $d->berakhir ? $d->update(['status' => 'Lunas']) : $d->delete();
         return back()->with('ok', 'Pesanan kelas dibatalkan.');
