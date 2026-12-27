@@ -248,3 +248,5 @@ Route::get('bimbel/nota/{id}', function ($id) {
 
     return \Barryvdh\DomPDF\Facade\Pdf::loadView('nota', compact('p', 'u', 's'))->setPaper('a5')->download("nota-spp-$id.pdf");
 })->middleware('auth');
+Route::post('admin/berhenti/{id}', [\App\Http\Controllers\BimbelController::class, 'berhenti'])->middleware('auth');
+Route::post('admin/batal-lunas/{id}', [\App\Http\Controllers\BimbelController::class, 'batalLunas'])->middleware('auth');

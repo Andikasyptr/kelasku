@@ -24,10 +24,15 @@
       @foreach($g['list'] as $t)
         <div class="flex flex-wrap items-center justify-between gap-2 py-2">
           <span><b>{{ $t->paket->kelas }}</b> <span class="text-sm text-slate-500">{{ $rp($t->harga) }}{{ $t->berakhir ? ', aktif s.d. '.\Carbon\Carbon::parse($t->berakhir)->format('d/m/Y') : '' }}</span></span>
-          <span class="flex items-center gap-3">
+          <span class="flex flex-wrap items-center gap-2">
             <span class="rounded-full px-3 py-1 text-xs font-bold text-white {{ $label[$kondisi($t)][1] }}">{{ $label[$kondisi($t)][0] }}</span>
-            @if($t->status !== 'Lunas')
-              <form method="post" action="/admin/batal/{{ $t->id }}" onsubmit="return confirm('Batalkan mapel ini?')">@csrf @method('delete')<button class="text-sm text-red-600 cursor-pointer">Batalkan</button></form>
+            @if(!$t->berakhir && $t->status !== 'Lunas')
+              <form method="post" action="/admin/batal/{{ $t->id }}" onsubmit="return confirm('Batalkan pesanan ini?')">@csrf @method('delete')<button class="rounded-lg border border-red-600 px-3 py-1 text-sm font-semibold text-red-600 cursor-pointer">Batalkan pesanan</button></form>
+            @endif
+            @if($t->berakhir)
+              @if($t->berhenti)<span class="text-sm font-bold text-red-600">Langganan dibatalkan</span>@endif
+              <form method="post" action="/admin/berhenti/{{ $t->id }}" onsubmit="return confirm('{{ $t->berhenti ? 'Lanjutkan' : 'Batalkan' }} langganan {{ $t->paket->kelas }}?')">@csrf<button class="rounded-lg border border-red-600 px-3 py-1 text-sm font-semibold text-red-600 cursor-pointer">{{ $t->berhenti ? 'Lanjutkan langganan' : 'Batalkan langganan' }}</button></form>
+              <form method="post" action="/admin/batal-lunas/{{ $t->id }}" onsubmit="return confirm('Pakai hanya jika salah terima pembayaran. Lanjutkan?')">@csrf<button class="text-sm text-slate-500 underline cursor-pointer">Salah terima?</button></form>
             @endif
           </span>
         </div>
