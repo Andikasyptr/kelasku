@@ -238,3 +238,13 @@ Route::post('admin/lunas-siswa/{uid}', function ($uid) {
 
     return back()->with('ok', $ids->count().' mapel ditandai lunas.');
 })->middleware('auth');
+
+Route::get('bimbel/nota/{id}', function ($id) {
+    $login = auth()->user();
+    $p = \App\Models\Pembayaran::findOrFail($id);
+    $u = \App\Models\User::findOrFail($p->user_id);
+    abort_unless($login->id === $u->id || $login->role === 'admin', 403);
+    $s = \App\Models\School::findOrFail($u->school_id);
+
+    return \Barryvdh\DomPDF\Facade\Pdf::loadView('nota', compact('p', 'u', 's'))->setPaper('a5')->download("nota-spp-$id.pdf");
+})->middleware('auth');

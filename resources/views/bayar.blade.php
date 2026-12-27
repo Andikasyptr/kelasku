@@ -1,5 +1,6 @@
 @extends('portal')
 @section('isi')
+@include('spp-lunas')
 @php
   $cek = $items->where('status', 'Menunggu verifikasi');
   $belum = $items->where('status', '!=', 'Menunggu verifikasi');
@@ -52,7 +53,7 @@
       await simpan;
       const r = await fetch('/bimbel/status', { headers: { Accept: 'application/json' }, cache: 'no-store' });
       const d = await r.json();
-      if (d.menunggu === 0) location.href = '/bimbel';
+      if (d.menunggu === 0) location.href = '/bimbel/bayar';
     } catch (e) {}
   };
 
