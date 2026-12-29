@@ -9,3 +9,4 @@
   <tr class="border-t-2 border-slate-200"><td class="p-3" colspan="5"><b>Total pemasukan</b></td><td class="p-3"><b>{{ $rp($masuk->sum('harga')) }}</b></td></tr>
   </tbody>
 </table>
+@include('total-spp')
