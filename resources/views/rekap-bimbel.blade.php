@@ -1,4 +1,16 @@
-@include('hitung-siswa')
+@php
+  $semuaSiswa = \App\Models\User::where('school_id', $s->id)->where('role', 'siswa')->whereNotNull('hp')->orderBy('name')->get();
+  $perSiswa = $tagihan->groupBy('user_id');
+  $golongan = $semuaSiswa->mapWithKeys(function ($u) use ($perSiswa) {
+      $semua = $perSiswa->get($u->id, collect());
+      $jalan = $semua->reject(fn ($t) => $t->berhenti && ! $t->aktif());
+      $g = $semua->isEmpty() ? 'Belum pilih kelas'
+          : ($jalan->isEmpty() ? 'Berhenti'
+          : ($jalan->every(fn ($t) => $t->status === 'Lunas' && $t->aktif()) ? 'Lunas semua' : 'Ada yang belum lunas'));
+      return [$u->id => $g];
+  });
+  $angka = $golongan->countBy();
+@endphp
 <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
   <h1 class="text-2xl font-extrabold">Rekap siswa</h1><a href="/admin/bimbel/pdf" class="btn !bg-red-700">⬇ Unduh PDF</a>
 </div>
