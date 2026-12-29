@@ -251,14 +251,6 @@ Route::get('bimbel/nota/{id}', function ($id) {
 Route::post('admin/berhenti/{id}', [\App\Http\Controllers\BimbelController::class, 'berhenti'])->middleware('auth');
 Route::post('admin/batal-lunas/{id}', [\App\Http\Controllers\BimbelController::class, 'batalLunas'])->middleware('auth');
 
-Route::get('admin/bimbel/keuangan-pdf', function () {
-    $u = auth()->user();
-    $s = \App\Models\School::findOrFail($u->school_id);
-    abort_unless($u->role === 'admin' && $s->jenis === 'bimbel', 403);
-
-    return \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf-keuangan', compact('s'))->setPaper('a4')->download('keuangan.pdf');
-})->middleware('auth');
-
 Route::post('admin/metode/{id}', function ($id) {
     $u = auth()->user();
     abort_unless($u->role === 'admin', 403);
@@ -267,4 +259,18 @@ Route::post('admin/metode/{id}', function ($id) {
     $p->update(['metode' => $p->metode === 'Cash' ? 'Transfer' : 'Cash']);
 
     return back()->with('ok', 'Cara bayar diperbarui.');
+})->middleware('auth');
+
+Route::get('admin/bimbel/keuangan-pdf', function () {
+    $u = auth()->user();
+    $s = \App\Models\School::findOrFail($u->school_id);
+    abort_unless($u->role === 'admin' && $s->jenis === 'bimbel', 403);
+
+    $b = (string) request('bulan');
+    $b = preg_match('/^(\d{4}-(0[1-9]|1[0-2])|semua)$/', $b) ? $b : today()->format('Y-m');
+    $periode = $b === 'semua' ? 'semua_waktu'
+        : \Illuminate\Support\Str::slug(\Carbon\Carbon::createFromFormat('!Y-m', $b)->locale('id')->translatedFormat('F Y'), '_');
+
+    return \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf-keuangan', compact('s'))
+        ->setPaper('a4')->download("laporan_uang_masuk_$periode.pdf");
 })->middleware('auth');
