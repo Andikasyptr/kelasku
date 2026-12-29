@@ -19,16 +19,7 @@
 
   <section data-isi="bayar">@include('bayar-admin')</section>
 
-  <section data-isi="rekap" hidden>
-    <div class="mb-4 flex flex-wrap items-center justify-between gap-2"><h1 class="text-2xl font-extrabold">Rekap per kelas ({{ $tagihan->pluck('user_id')->unique()->count() }} siswa)</h1><a href="/admin/bimbel/pdf" class="btn !bg-red-700">⬇ Unduh PDF</a></div>
-    <div class="grid gap-3 sm:grid-cols-2">
-      @forelse($paket as $p)
-        @php $d = $tagihan->where('paket_id', $p->id); $lunas = $d->filter(fn ($t) => $kondisi($t) === 'lunas')->count(); @endphp
-        <div class="card"><b>{{ $p->kelas }}</b><p class="text-3xl font-extrabold text-papan">{{ $lunas }} <span class="text-sm font-semibold text-slate-500">siswa aktif</span></p>
-          <p class="text-sm">{{ $d->count() }} mendaftar, {{ $d->count() - $lunas }} belum lunas</p></div>
-      @empty<p>Belum ada kelas.</p>@endforelse
-    </div>
-  </section>
+  <section data-isi="rekap" hidden>@include('rekap-bimbel')</section>
 
   <section data-isi="uang" hidden>@include('keuangan')</section>
 

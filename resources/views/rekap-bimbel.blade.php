@@ -7,10 +7,10 @@
   <div class="rounded-2xl bg-papan p-5 text-white"><p>Total peserta semua mapel</p><b class="text-5xl">{{ $tagihan->count() }}</b><p class="text-sm">{{ $tagihan->filter->aktif()->count() }} aktif</p></div>
 </div>
 
-<h2 class="mb-2 font-extrabold">Siswa per kelas (ketuk untuk melihat nama)</h2>
+<h2 class="mb-2 font-extrabold">Siswa per kelas </h2>
 @foreach($paket as $p)
   @php $d = $tagihan->where('paket_id', $p->id)->sortBy('user.name'); @endphp
-  <details class="card mb-2">
+  <details class="card mb-2" open>
     <summary class="cursor-pointer font-bold">{{ $p->kelas }}: {{ $d->count() }} siswa ({{ $d->filter->aktif()->count() }} aktif)</summary>
     @forelse($d as $t)
       <div class="flex justify-between gap-3 border-t border-slate-200 py-2 text-sm">
@@ -23,7 +23,7 @@
 
 <h2 class="mt-5 mb-2 font-extrabold">Siswa per status</h2>
 @foreach(['Lunas semua', 'Ada yang belum lunas', 'Belum pilih kelas', 'Berhenti'] as $g)
-  <details class="card mb-2">
+  <details class="card mb-2" open>
     <summary class="cursor-pointer font-bold">{{ $g }}: {{ $angka[$g] ?? 0 }} siswa</summary>
     @foreach($semuaSiswa->filter(fn ($u) => $golongan[$u->id] === $g) as $u)
       <p class="border-t border-slate-200 py-2 text-sm"><b>{{ $u->name }}</b> <span class="text-slate-500">{{ $u->hp }}</span></p>
