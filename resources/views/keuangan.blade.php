@@ -25,4 +25,4 @@
     <div class="card !p-3"><p class="text-sm">{{ $kelas }}</p><b class="text-papan">{{ $rp($list->sum('harga')) }}</b><p class="text-xs text-slate-500">{{ $list->count() }} pembayaran</p></div>
   @endforeach
 </div>
-<div class="card !p-0 overflow-x-auto">@include('tabel-uang')</div>
+<div class="card !p-0 overflow-x-auto">@include('tabel-uang', ['bisaUbah' => true])</div>

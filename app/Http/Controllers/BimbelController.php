@@ -118,12 +118,12 @@ class BimbelController extends Controller {
         $this->harus('admin');
         $d = $this->satu($id);
         abort_if($d->status === 'Lunas', 404);
-        $in = request()->validate(['bulan'=>'nullable|date_format:Y-m', 'jumlah'=>'nullable|integer|between:1,6']);
+        $in = request()->validate(['bulan'=>'nullable|date_format:Y-m', 'jumlah'=>'nullable|integer|between:1,6', 'metode'=>'required|in:Transfer,Cash']);
         $awal = !empty($in['bulan']) ? Carbon::createFromFormat('!Y-m', $in['bulan']) : Pembayaran::periodeBerikut($d->user_id, $d->paket->kelas);
         for ($i = 0; $i < ($in['jumlah'] ?? 1); $i++) {
             $p = $awal->copy()->addMonthsNoOverflow($i);
             Pembayaran::firstOrCreate(['user_id'=>$d->user_id, 'kelas'=>$d->paket->kelas, 'periode'=>$p->toDateString()],
-                ['harga'=>$d->harga, 'mulai'=>$p->toDateString(), 'sampai'=>$p->copy()->endOfMonth()->toDateString()]);
+                ['harga'=>$d->harga, 'metode'=>$in['metode'], 'mulai'=>$p->toDateString(), 'sampai'=>$p->copy()->endOfMonth()->toDateString()]);
         }
         $d->update(['status'=>'Lunas', 'berakhir'=>Pembayaran::where('user_id', $d->user_id)->where('kelas', $d->paket->kelas)->max('sampai')]);
         return back()->with('ok', 'Pembayaran diterima.');

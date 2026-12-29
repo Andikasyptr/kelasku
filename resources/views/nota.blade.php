@@ -7,6 +7,7 @@ body{font-family:DejaVu Sans,sans-serif;font-size:12px}h1{color:#0f5c4d;margin:0
   <tr><td>Kelas les</td><td>{{ $p->kelas }}</td></tr>
   <tr><td><b>SPP bulan</b></td><td><b>{{ $p->namaBulan() }}</b></td></tr>
   <tr><td>Tanggal verifikasi</td><td>{{ $p->created_at->format('d/m/Y') }}</td></tr>
+  <tr><td>Cara bayar</td><td>{{ $p->metode }}</td></tr>
   <tr><td>Jumlah</td><td><b>Rp{{ number_format($p->harga, 0, ',', '.') }}</b></td></tr>
   <tr><td>Status</td><td><b>LUNAS</b></td></tr>
 </table></body></html>

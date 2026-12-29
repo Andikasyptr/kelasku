@@ -258,3 +258,13 @@ Route::get('admin/bimbel/keuangan-pdf', function () {
 
     return \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf-keuangan', compact('s'))->setPaper('a4')->download('keuangan.pdf');
 })->middleware('auth');
+
+Route::post('admin/metode/{id}', function ($id) {
+    $u = auth()->user();
+    abort_unless($u->role === 'admin', 403);
+    $p = \App\Models\Pembayaran::findOrFail($id);
+    abort_unless(\App\Models\User::whereKey($p->user_id)->where('school_id', $u->school_id)->exists(), 403);
+    $p->update(['metode' => $p->metode === 'Cash' ? 'Transfer' : 'Cash']);
+
+    return back()->with('ok', 'Cara bayar diperbarui.');
+})->middleware('auth');

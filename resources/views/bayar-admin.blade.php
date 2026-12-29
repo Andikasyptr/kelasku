@@ -56,6 +56,7 @@
     <p><b id="tNama"></b><br><span id="tMapel" class="text-sm text-slate-500"></span></p>
     <label class="text-sm font-semibold">SPP mulai bulan<input type="month" name="bulan" class="input" required></label>
     <label class="text-sm font-semibold">Dibayar berapa bulan<select name="jumlah" class="input">@for($n = 1; $n <= 6; $n++)<option value="{{ $n }}">{{ $n }} bulan</option>@endfor</select></label>
+    <label class="text-sm font-semibold">Cara bayar<select name="metode" class="input" required><option value="">Pilih</option><option>Transfer</option><option>Cash</option></select></label>
     <p class="rounded-xl bg-slate-100 p-3 text-center">Uang yang harus masuk<br><b id="tTotal" class="text-2xl text-papan"></b></p>
     <button class="btn">Ya, uangnya sudah masuk</button>
     <button type="button" onclick="terima.close()" class="cursor-pointer">Batal</button>
