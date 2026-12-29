@@ -11,7 +11,7 @@ table{width:100%;border-collapse:collapse;margin:12px 0}th{background:#0f5c4d;co
     'nama' => $t->user?->name,
     'kelas' => $t->paket->jenjang.($t->user?->tingkat ? ' (kelas '.$t->user->tingkat.')' : ''),
     'mapel' => trim(\Illuminate\Support\Str::after($t->paket->kelas, $t->paket->jenjang)),
-    'ket' => $t->status === 'Menunggu verifikasi' ? 'Sedang diperiksa' : 'Belum bayar',
+    'ket' => $t->status === 'Menunggu verifikasi' ? 'Belum verifikasi' : 'Belum bayar',
   ])->values();
 @endphp
 <h2>{{ $s->nama }}</h2>
@@ -22,6 +22,7 @@ table{width:100%;border-collapse:collapse;margin:12px 0}th{background:#0f5c4d;co
     <tr><td>{{ $loop->iteration }}</td><td><b>{{ $d['nama'] }}</b></td><td>{{ $d['kelas'] }}</td><td>{{ $d['mapel'] }}</td><td>{{ $d['ket'] }}</td></tr>
   @empty<tr><td colspan="5">Semua sudah membayar.</td></tr>@endforelse
 </table>
+<p><b>Catatan:</b> siswa dengan keterangan <b>Belum verifikasi</b> segera kirim bukti pembayaran.</p>
 <p><b>Pembayaran ke:</b><br>{!! nl2br(e($s->rekening)) !!}</p>
 <p>Setelah membayar, kirim bukti ke WhatsApp {{ $s->wa_bayar }}.</p>
 @unless($pdf)
@@ -29,7 +30,7 @@ table{width:100%;border-collapse:collapse;margin:12px 0}th{background:#0f5c4d;co
   document.getElementById('gambar').onclick = () => {
     const data = @json($data), rek = @json(preg_split('/\R/', (string) $s->rekening));
     const c = document.createElement('canvas'), x = c.getContext('2d');
-    c.width = 1080; c.height = 330 + data.length * 46 + rek.length * 36;
+    c.width = 1080; c.height = 380 + data.length * 46 + rek.length * 36;
     x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
     const tulis = (t, kiri, atas, tebal, warna = '#1e293b', lebar = 1000) => {
       x.fillStyle = warna; x.font = (tebal ? 'bold ' : '') + '24px sans-serif'; x.fillText(t, kiri, atas, lebar);
@@ -48,6 +49,7 @@ table{width:100%;border-collapse:collapse;margin:12px 0}th{background:#0f5c4d;co
     y += 20; tulis('Pembayaran ke:', 40, y, true);
     rek.forEach(t => tulis(t, 40, y += 36));
     tulis('Kirim bukti ke WA {{ $s->wa_bayar }}', 40, y + 44);
+    tulis(@json('Catatan: siswa dengan keterangan "Belum verifikasi" segera kirim bukti pembayaran.'), 40, y + 92, true, '#b91c1c');
     const a = document.createElement('a');
     a.href = c.toDataURL('image/png'); a.download = 'spp_belum_bayar_{{ today()->format('d_m_Y') }}.png'; a.click();
   };
