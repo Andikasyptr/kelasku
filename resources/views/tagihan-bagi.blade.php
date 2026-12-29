@@ -1,43 +1,55 @@
 <!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Daftar belum lunas</title><style>
+<title>Daftar belum bayar</title><style>
 body{font-family:DejaVu Sans,sans-serif;font-size:12px;color:#1e293b;margin:16px}h2{color:#0f5c4d;margin:0}
-table{width:100%;border-collapse:collapse;margin:12px 0}th{background:#0f5c4d;color:#fff;text-align:left;padding:6px}td{border-bottom:1px solid #ccc;padding:6px;vertical-align:top}
+table{width:100%;border-collapse:collapse;margin:12px 0}th{background:#0f5c4d;color:#fff;text-align:left;padding:6px}td{border-bottom:1px solid #ccc;padding:6px}
 .tombol{display:inline-block;background:#0f5c4d;color:#fff;border:0;border-radius:8px;padding:10px 14px;margin:0 6px 8px 0;font-size:14px;text-decoration:none;cursor:pointer}</style></head><body>
 @unless($pdf)
   <a class="tombol" href="/admin/bimbel">&larr; Kembali</a><a class="tombol" href="/admin/bimbel/tagihan?pdf=1">Unduh PDF</a><button class="tombol" id="gambar">Unduh gambar</button>
 @endunless
+@php
+  $data = $grup->flatten(1)->map(fn ($t) => [
+    'nama' => $t->user?->name,
+    'kelas' => $t->paket->jenjang.($t->user?->tingkat ? ' (kelas '.$t->user->tingkat.')' : ''),
+    'mapel' => trim(\Illuminate\Support\Str::after($t->paket->kelas, $t->paket->jenjang)),
+    'ket' => $t->status === 'Menunggu verifikasi' ? 'Sedang diperiksa' : 'Belum bayar',
+  ])->values();
+@endphp
 <h2>{{ $s->nama }}</h2>
-<p>Daftar SPP yang belum lunas, per {{ now()->locale('id')->translatedFormat('d F Y') }}</p>
+<p>Informasi pembayaran SPP, per {{ now()->locale('id')->translatedFormat('d F Y') }}</p>
 <table>
-  <tr><th>No</th><th>Nama</th><th>Rincian</th><th>Jumlah</th></tr>
-  @forelse($grup as $list)
-    <tr data-siswa="{{ $list->first()->user?->name }}" data-total="Rp{{ number_format($list->sum('harga'), 0, ',', '.') }}">
-      <td>{{ $loop->iteration }}</td><td><b>{{ $list->first()->user?->name }}</b></td>
-      <td>@foreach($list as $t)<div data-rinci>{{ $t->paket->kelas }}, SPP {{ \App\Models\Pembayaran::periodeBerikut($t->user_id, $t->paket->kelas)->locale('id')->translatedFormat('F Y') }} ({{ $t->status === 'Menunggu verifikasi' ? 'menunggu verifikasi' : 'belum bayar' }})</div>@endforeach</td>
-      <td>Rp{{ number_format($list->sum('harga'), 0, ',', '.') }}</td></tr>
-  @empty<tr><td colspan="4">Semua sudah lunas.</td></tr>@endforelse
+  <tr><th>No</th><th>Nama</th><th>Kelas</th><th>Mapel</th><th>Keterangan</th></tr>
+  @forelse($data as $d)
+    <tr><td>{{ $loop->iteration }}</td><td><b>{{ $d['nama'] }}</b></td><td>{{ $d['kelas'] }}</td><td>{{ $d['mapel'] }}</td><td>{{ $d['ket'] }}</td></tr>
+  @empty<tr><td colspan="5">Semua sudah membayar.</td></tr>@endforelse
 </table>
 <p><b>Pembayaran ke:</b><br>{!! nl2br(e($s->rekening)) !!}</p>
-<p>Setelah membayar, kirim bukti ke WhatsApp {{ $s->wa_bayar }}. Abaikan jika sudah membayar.</p>
+<p>Setelah membayar, kirim bukti ke WhatsApp {{ $s->wa_bayar }}.</p>
 @unless($pdf)
 <script>
   document.getElementById('gambar').onclick = () => {
-    const baris = [['{{ $s->nama }}', 'b'], ['SPP belum lunas per {{ now()->format('d/m/Y') }}'], ['']];
-    document.querySelectorAll('[data-siswa]').forEach((tr, i) => {
-      baris.push([`${i + 1}. ${tr.dataset.siswa}  -  ${tr.dataset.total}`, 'b']);
-      tr.querySelectorAll('[data-rinci]').forEach(d => baris.push(['     ' + d.textContent]));
-    });
-    baris.push([''], ['Pembayaran ke:', 'b'], ...@json(preg_split('/\R/', (string) $s->rekening)).map(t => [t]), ['Kirim bukti ke WA {{ $s->wa_bayar }}']);
+    const data = @json($data), rek = @json(preg_split('/\R/', (string) $s->rekening));
     const c = document.createElement('canvas'), x = c.getContext('2d');
-    c.width = 1080; c.height = baris.length * 40 + 80;
+    c.width = 1080; c.height = 330 + data.length * 46 + rek.length * 36;
     x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
-    x.fillStyle = '#0f5c4d'; x.fillRect(0, 0, c.width, 16);
-    baris.forEach(([teks, tebal], i) => {
-      x.fillStyle = '#1e293b'; x.font = (tebal ? 'bold ' : '') + '26px sans-serif';
-      x.fillText(teks, 40, 70 + i * 40, 1000);
+    const tulis = (t, kiri, atas, tebal, warna = '#1e293b', lebar = 1000) => {
+      x.fillStyle = warna; x.font = (tebal ? 'bold ' : '') + '24px sans-serif'; x.fillText(t, kiri, atas, lebar);
+    };
+    tulis(@json($s->nama), 40, 60, true, '#0f5c4d');
+    tulis('Informasi pembayaran SPP per {{ now()->format('d/m/Y') }}', 40, 100);
+    x.fillStyle = '#0f5c4d'; x.fillRect(30, 125, 1020, 46);
+    const kolom = [[45, 'Nama', 340], [405, 'Kelas', 240], [665, 'Mapel', 170], [850, 'Keterangan', 190]];
+    kolom.forEach(([kiri, judul]) => tulis(judul, kiri, 156, true, '#fff'));
+    let y = 205;
+    data.forEach(d => {
+      [d.nama, d.kelas, d.mapel, d.ket].forEach((t, i) => tulis(t, kolom[i][0], y, i === 0, '#1e293b', kolom[i][2]));
+      x.fillStyle = '#ddd'; x.fillRect(30, y + 14, 1020, 1);
+      y += 46;
     });
+    y += 20; tulis('Pembayaran ke:', 40, y, true);
+    rek.forEach(t => tulis(t, 40, y += 36));
+    tulis('Kirim bukti ke WA {{ $s->wa_bayar }}', 40, y + 44);
     const a = document.createElement('a');
-    a.href = c.toDataURL('image/png'); a.download = 'spp_belum_lunas_{{ today()->format('d_m_Y') }}.png'; a.click();
+    a.href = c.toDataURL('image/png'); a.download = 'spp_belum_bayar_{{ today()->format('d_m_Y') }}.png'; a.click();
   };
 </script>
 @endunless

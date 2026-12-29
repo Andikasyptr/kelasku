@@ -6,7 +6,7 @@
 @endphp
 <h1 class="text-2xl font-extrabold">Pembayaran SPP</h1>
 <p class="mb-4 text-slate-500">Cek bukti di WhatsApp dan mutasi rekening, lalu tekan <b>Terima pembayaran</b>.</p>
-<a href="/admin/bimbel/tagihan" class="btn mb-3 inline-block">📤 Daftar belum lunas untuk dibagikan</a>
+<a href="/admin/bimbel/tagihan" class="btn mb-3 inline-block">📤 Daftar belum bayar untuk dibagikan</a>
 <div class="mb-3 grid grid-cols-2 gap-2 md:grid-cols-4">
   @foreach($urut as $k => $n)
     <button type="button" data-tab="{{ $k }}" class="rounded-2xl border-2 border-transparent bg-white p-3 text-left shadow-sm cursor-pointer"><b class="text-2xl">{{ $jumlah[$k] ?? 0 }}</b><p class="text-sm">{{ $n }}</p></button>

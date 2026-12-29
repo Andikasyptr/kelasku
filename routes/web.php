@@ -286,7 +286,7 @@ Route::get('admin/bimbel/tagihan', function () {
     $pdf = request()->boolean('pdf');
 
     return $pdf
-        ? \Barryvdh\DomPDF\Facade\Pdf::loadView('tagihan-bagi', compact('s', 'grup', 'pdf'))->download('spp_belum_lunas_'.today()->format('d_m_Y').'.pdf')
+        ? \Barryvdh\DomPDF\Facade\Pdf::loadView('tagihan-bagi', compact('s', 'grup', 'pdf'))->download('spp_belum_bayar_'.today()->format('d_m_Y').'.pdf')
         : view('tagihan-bagi', compact('s', 'grup', 'pdf'));
 })->middleware('auth');
 
@@ -301,6 +301,6 @@ Route::get('admin/bimbel/tagihan', function () {
     $pdf = request()->boolean('pdf');
 
     return $pdf
-        ? \Barryvdh\DomPDF\Facade\Pdf::loadView('tagihan-bagi', compact('s', 'grup', 'pdf'))->download('spp_belum_lunas_'.today()->format('d_m_Y').'.pdf')
+        ? \Barryvdh\DomPDF\Facade\Pdf::loadView('tagihan-bagi', compact('s', 'grup', 'pdf'))->download('spp_belum_bayar_'.today()->format('d_m_Y').'.pdf')
         : view('tagihan-bagi', compact('s', 'grup', 'pdf'));
 })->middleware('auth');
