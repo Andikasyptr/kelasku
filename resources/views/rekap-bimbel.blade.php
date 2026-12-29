@@ -6,7 +6,7 @@
       $jalan = $semua->reject(fn ($t) => $t->berhenti && ! $t->aktif());
       $g = $semua->isEmpty() ? 'Belum pilih kelas'
           : ($jalan->isEmpty() ? 'Berhenti'
-          : ($jalan->every(fn ($t) => $t->status === 'Lunas' && $t->aktif()) ? 'Lunas semua' : 'Ada yang belum lunas'));
+          : ($jalan->every(fn ($t) => $t->status === 'Lunas' && $t->aktif()) ? 'Lunas semua' : 'Belum bayar'));
       return [$u->id => $g];
   });
   $angka = $golongan->countBy();
@@ -34,11 +34,11 @@
 @endforeach
 
 <h2 class="mt-5 mb-2 font-extrabold">Siswa per status</h2>
-@foreach(['Lunas semua', 'Ada yang belum lunas', 'Belum pilih kelas', 'Berhenti'] as $g)
+@foreach(['Lunas semua', 'Belum bayar', 'Belum pilih kelas', 'Berhenti'] as $g)
   <details class="card mb-2" open>
     <summary class="cursor-pointer font-bold">{{ $g }}: {{ $angka[$g] ?? 0 }} siswa</summary>
     @foreach($semuaSiswa->filter(fn ($u) => $golongan[$u->id] === $g) as $u)
-      <p class="border-t border-slate-200 py-2 text-sm"><b>{{ $u->name }}</b> <span class="text-slate-500">{{ $u->hp }}</span></p>
+      <p class="border-t border-slate-200 py-2 text-sm"><b>{{ $u->name }}</b> <span class="text-slate-500">{{ $u->hp }}</span><br>@if($golongan[$u->id] === 'Belum bayar')Belum bayar: {{ $perSiswa->get($u->id, collect())->reject(fn ($t) => ($t->berhenti && ! $t->aktif()) || ($t->status === 'Lunas' && $t->aktif()))->pluck('paket.kelas')->join(', ') }}@else{{ $golongan[$u->id] }}@endif</p>
     @endforeach
   </details>
 @endforeach
@@ -50,6 +50,6 @@
   <tbody>
   @forelse($semuaSiswa as $u)
     <tr data-murid class="border-t border-slate-200"><td class="p-3">{{ $loop->iteration }}</td><td class="p-3 font-semibold">{{ $u->name }}</td><td class="p-3">{{ $u->hp }}</td>
-      <td class="p-3">{{ $perSiswa->get($u->id, collect())->pluck('paket.kelas')->join(', ') ?: '-' }}</td><td class="p-3">{{ $golongan[$u->id] }}</td></tr>
+      <td class="p-3">{{ $perSiswa->get($u->id, collect())->pluck('paket.kelas')->join(', ') ?: '-' }}</td><td class="p-3">@if($golongan[$u->id] === 'Belum bayar')Belum bayar: {{ $perSiswa->get($u->id, collect())->reject(fn ($t) => ($t->berhenti && ! $t->aktif()) || ($t->status === 'Lunas' && $t->aktif()))->pluck('paket.kelas')->join(', ') }}@else{{ $golongan[$u->id] }}@endif</td></tr>
   @empty<tr><td colspan="5" class="p-6 text-center">Belum ada siswa yang mendaftar.</td></tr>@endforelse
   </tbody></table></div>
