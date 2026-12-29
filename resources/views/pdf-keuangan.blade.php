@@ -11,5 +11,11 @@ body{font-family:DejaVu Sans,sans-serif;font-size:10px}table{width:100%;border-c
 @endphp
 
 <h2>Rekap Keuangan {{ $s->nama }}</h2><p>Periode: {{ $judul }}</p>
+<table style="margin-bottom:14px">
+  <tr><th>Keterangan</th><th>Jumlah pembayaran</th><th>Nominal</th></tr>
+  @foreach(['Total keseluruhan'=>$masuk, 'Transfer'=>$masuk->where('metode', 'Transfer'), 'Cash'=>$masuk->where('metode', 'Cash')] as $nama => $list)
+    <tr><td><b>{{ $nama }}</b></td><td>{{ $list->count() }}</td><td><b>{{ $rp($list->sum('harga')) }}</b></td></tr>
+  @endforeach
+</table>
 @include('tabel-uang')
 </body></html>

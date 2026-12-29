@@ -16,10 +16,12 @@
   <a href="/admin/bimbel?bulan=semua" class="px-3 py-2 font-semibold text-papan">Semua waktu</a>
   <a href="/admin/bimbel/keuangan-pdf?bulan={{ $bulan }}" class="btn !bg-red-700">⬇ PDF</a>
 </form>
-<div class="mb-3 rounded-2xl bg-papan p-5 text-white">
-  <p>Pemasukan: {{ $judul }}</p><b class="text-4xl">{{ $rp($masuk->sum('harga')) }}</b>
-  <p class="text-sm">{{ $masuk->count() }} pembayaran dari {{ $masuk->pluck('user_id')->unique()->count() }} siswa</p>
+<div class="ringkas-metode mb-3 grid gap-2 sm:grid-cols-3">
+  @foreach(['Total keseluruhan'=>$masuk, 'Transfer'=>$masuk->where('metode', 'Transfer'), 'Cash'=>$masuk->where('metode', 'Cash')] as $nama => $list)
+    <div class="rounded-2xl bg-papan p-5 text-white"><p>{{ $nama }}</p><b class="text-3xl">{{ $rp($list->sum('harga')) }}</b><p class="text-sm">{{ $list->count() }} pembayaran</p></div>
+  @endforeach
 </div>
+<p class="mb-3 text-sm text-slate-500">Periode: {{ $judul }}, dari {{ $masuk->pluck('user_id')->unique()->count() }} siswa</p>
 <div class="mb-4 grid grid-cols-2 gap-2 lg:grid-cols-4">
   @foreach($masuk->groupBy('kelas') as $kelas => $list)
     <div class="card !p-3"><p class="text-sm">{{ $kelas }}</p><b class="text-papan">{{ $rp($list->sum('harga')) }}</b><p class="text-xs text-slate-500">{{ $list->count() }} pembayaran</p></div>
