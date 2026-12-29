@@ -1,4 +1,13 @@
-@include('data-uang')
+@php
+  $bulan = preg_match('/^(\d{4}-(0[1-9]|1[0-2])|semua)$/', (string) request('bulan')) ? request('bulan') : today()->format('Y-m');
+  $orang = \App\Models\User::where('school_id', $s->id)->where('role', 'siswa')->get()->keyBy('id');
+  $masuk = \App\Models\Pembayaran::whereIn('user_id', $orang->keys())
+    ->when($bulan !== 'semua', fn ($q) => $q->whereYear('created_at', substr($bulan, 0, 4))->whereMonth('created_at', substr($bulan, 5)))
+    ->orderByDesc('created_at')->get();
+  $judul = $bulan === 'semua' ? 'Semua waktu' : \Carbon\Carbon::createFromFormat('!Y-m', $bulan)->locale('id')->translatedFormat('F Y');
+  $rp = fn ($n) => 'Rp'.number_format($n, 0, ',', '.');
+@endphp
+
 <h1 class="text-2xl font-extrabold">Rekap keuangan</h1>
 <p class="mb-4 text-slate-500">Dihitung berdasarkan tanggal pembayaran diterima.</p>
 <form action="/admin/bimbel" class="card mb-3 flex flex-wrap items-end gap-2">
