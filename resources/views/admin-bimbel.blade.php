@@ -10,7 +10,7 @@
 @endphp
 <aside class="sticky top-0 z-10 flex gap-1 overflow-x-auto border-b border-slate-200 bg-white p-3 md:fixed md:inset-y-0 md:w-60 md:flex-col md:border-r md:p-4">
   <b class="mb-4 hidden text-lg text-papan md:block">{{ $s->nama }}</b>
-  @foreach(['bayar'=>'💳 Pembayaran','rekap'=>'📊 Rekap','kelas'=>'📚 Kelas & Harga','atur'=>'⚙️ Pengaturan'] as $id=>$l)<button type="button" data-menu="{{ $id }}" class="{{ $tombol }}">{{ $l }}</button>@endforeach
+  @foreach(['bayar'=>'💳 Pembayaran','rekap'=>'📊 Rekap','uang'=>'💰 Keuangan','kelas'=>'📚 Kelas & Harga','atur'=>'⚙️ Pengaturan'] as $id=>$l)<button type="button" data-menu="{{ $id }}" class="{{ $tombol }}">{{ $l }}</button>@endforeach
   <a href="/admin" class="{{ $tombol }} md:mt-auto">← Panel admin</a>
 </aside>
 <main class="p-4 md:ml-60 md:p-8">
@@ -29,6 +29,8 @@
       @empty<p>Belum ada kelas.</p>@endforelse
     </div>
   </section>
+
+  <section data-isi="uang" hidden>@include('keuangan')</section>
 
   <section data-isi="kelas" hidden>
     <h1 class="text-2xl font-extrabold">Kelas dan harga</h1>

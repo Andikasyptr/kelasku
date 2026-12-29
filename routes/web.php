@@ -250,3 +250,11 @@ Route::get('bimbel/nota/{id}', function ($id) {
 })->middleware('auth');
 Route::post('admin/berhenti/{id}', [\App\Http\Controllers\BimbelController::class, 'berhenti'])->middleware('auth');
 Route::post('admin/batal-lunas/{id}', [\App\Http\Controllers\BimbelController::class, 'batalLunas'])->middleware('auth');
+
+Route::get('admin/bimbel/keuangan-pdf', function () {
+    $u = auth()->user();
+    $s = \App\Models\School::findOrFail($u->school_id);
+    abort_unless($u->role === 'admin' && $s->jenis === 'bimbel', 403);
+
+    return \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf-keuangan', compact('s'))->setPaper('a4')->download('keuangan.pdf');
+})->middleware('auth');

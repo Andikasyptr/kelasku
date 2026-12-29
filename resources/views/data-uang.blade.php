@@ -1,0 +1,9 @@
+@php
+  $bulan = preg_match('/^(\d{4}-(0[1-9]|1[0-2])|semua)$/', (string) request('bulan')) ? request('bulan') : today()->format('Y-m');
+  $orang = \App\Models\User::where('school_id', $s->id)->where('role', 'siswa')->get()->keyBy('id');
+  $masuk = \App\Models\Pembayaran::whereIn('user_id', $orang->keys())
+    ->when($bulan !== 'semua', fn ($q) => $q->whereYear('created_at', substr($bulan, 0, 4))->whereMonth('created_at', substr($bulan, 5)))
+    ->orderByDesc('created_at')->get();
+  $judul = $bulan === 'semua' ? 'Semua waktu' : \Carbon\Carbon::createFromFormat('!Y-m', $bulan)->locale('id')->translatedFormat('F Y');
+  $rp = fn ($n) => 'Rp'.number_format($n, 0, ',', '.');
+@endphp
