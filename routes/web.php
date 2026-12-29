@@ -274,3 +274,33 @@ Route::get('admin/bimbel/keuangan-pdf', function () {
     return \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf-keuangan', compact('s'))
         ->setPaper('a4')->download("laporan_uang_masuk_$periode.pdf");
 })->middleware('auth');
+
+Route::get('admin/bimbel/tagihan', function () {
+    $u = auth()->user();
+    $s = \App\Models\School::findOrFail($u->school_id);
+    abort_unless($u->role === 'admin' && $s->jenis === 'bimbel', 403);
+    \App\Models\Daftar::buatTagihan();
+    $grup = \App\Models\Daftar::with('paket', 'user')->where('status', '!=', 'Lunas')
+        ->whereIn('paket_id', \App\Models\Paket::where('school_id', $s->id)->select('id'))->get()
+        ->sortBy('user.name')->groupBy('user_id');
+    $pdf = request()->boolean('pdf');
+
+    return $pdf
+        ? \Barryvdh\DomPDF\Facade\Pdf::loadView('tagihan-bagi', compact('s', 'grup', 'pdf'))->download('spp_belum_lunas_'.today()->format('d_m_Y').'.pdf')
+        : view('tagihan-bagi', compact('s', 'grup', 'pdf'));
+})->middleware('auth');
+
+Route::get('admin/bimbel/tagihan', function () {
+    $u = auth()->user();
+    $s = \App\Models\School::findOrFail($u->school_id);
+    abort_unless($u->role === 'admin' && $s->jenis === 'bimbel', 403);
+    \App\Models\Daftar::buatTagihan();
+    $grup = \App\Models\Daftar::with('paket', 'user')->where('status', '!=', 'Lunas')
+        ->whereIn('paket_id', \App\Models\Paket::where('school_id', $s->id)->select('id'))->get()
+        ->sortBy('user.name')->groupBy('user_id');
+    $pdf = request()->boolean('pdf');
+
+    return $pdf
+        ? \Barryvdh\DomPDF\Facade\Pdf::loadView('tagihan-bagi', compact('s', 'grup', 'pdf'))->download('spp_belum_lunas_'.today()->format('d_m_Y').'.pdf')
+        : view('tagihan-bagi', compact('s', 'grup', 'pdf'));
+})->middleware('auth');
